@@ -42,6 +42,6 @@ class ProductsController < ApplicationController
     end
 
     def product_params
-      params.expect(product: %i[ name brand barcode package_size picture ])
+      params.expect(product: %i[ name brand barcode package_size picture source ])
     end
 end

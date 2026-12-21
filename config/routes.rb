@@ -13,6 +13,7 @@ Rails.application.routes.draw do
     resources :batches, only: %i[ new create ]
   end
   resources :batches, only: %i[ edit update destroy ]
+  resource :product_lookup, only: :show
 
   root "home#show"
 end

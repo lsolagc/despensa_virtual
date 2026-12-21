@@ -16,6 +16,8 @@
   <% end %>
 </dl>
 
+<%= render "source", product: @product %>
+
 <p class="stock">Estoque: <%= quantity_with_unit(@stock, @product.unit) %></p>
 
 <p class="actions">

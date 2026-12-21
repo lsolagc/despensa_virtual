@@ -1,6 +1,10 @@
 class Product < ApplicationRecord
   UNITS = %w[ unit ].freeze
 
+  # Where the Product's details came from. Open Food Facts data is ODbL, so
+  # those Products credit it on screen.
+  enum :source, { manual: "manual", open_food_facts: "open_food_facts" }, prefix: :from, validate: true
+
   has_one_attached :picture
   has_many :batches, dependent: :destroy
   has_many :stock_movements, dependent: :destroy
@@ -9,11 +13,17 @@ class Product < ApplicationRecord
   normalizes :barcode, with: ->(value) { value.gsub(/\s/, "").presence }
 
   validates :name, presence: true
-  validates :barcode, uniqueness: true, format: { with: /\A\d+\z/ }, allow_nil: true
+  BARCODE_FORMAT = /\A\d+\z/
+
+  validates :barcode, uniqueness: true, format: { with: BARCODE_FORMAT }, allow_nil: true
   validates :unit, inclusion: { in: UNITS }
   validate :picture_is_an_image
 
   before_save { self.searchable_name = self.class.searchable(name) }
+
+  def self.barcode?(text)
+    BARCODE_FORMAT.match?(text.to_s)
+  end
 
   # Lowercase, without accents, so "acucar" finds "Açúcar".
   def self.searchable(text)

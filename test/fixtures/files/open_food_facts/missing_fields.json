@@ -1,0 +1,10 @@
+{
+  "code": "0200000000034",
+  "product": {
+    "product_name": "Some product",
+    "product_name_pt": "",
+    "quantity": "100 g"
+  },
+  "status": 1,
+  "status_verbose": "product found"
+}
