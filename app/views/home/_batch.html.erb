@@ -1,0 +1,10 @@
+<li>
+  <%= link_to batch.product, class: "row" do %>
+    <%= render "products/picture", product: batch.product, size: 48 %>
+    <span class="row-main">
+      <strong><%= batch.product.name %></strong>
+      <small><%= expiry_text(batch) %></small>
+    </span>
+    <span class="row-stock"><%= quantity_with_unit(batch.quantity, batch.product.unit) %></span>
+  <% end %>
+</li>

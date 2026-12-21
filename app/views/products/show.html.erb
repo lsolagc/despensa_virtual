@@ -19,6 +19,9 @@
 <%= render "source", product: @product %>
 
 <p class="stock">Estoque: <%= quantity_with_unit(@stock, @product.unit) %></p>
+<% if @product.minimum_stock %>
+  <p>Estoque mínimo: <%= quantity_with_unit(@product.minimum_stock, @product.unit) %></p>
+<% end %>
 
 <p class="actions">
   <%= link_to "Dar entrada", new_product_batch_path(@product), class: "button" %>

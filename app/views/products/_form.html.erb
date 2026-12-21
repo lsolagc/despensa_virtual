@@ -25,6 +25,13 @@
   </div>
 
   <div class="field">
+    <%= form.label :minimum_stock %>
+    <%= form.number_field :minimum_stock, min: 1, step: 1, inputmode: "numeric",
+          value: product.minimum_stock && number_with_precision(product.minimum_stock, precision: 0) %>
+    <small>Abaixo disso o produto aparece como acabando no início. Deixe em branco para não avisar.</small>
+  </div>
+
+  <div class="field">
     <%= form.label :picture %>
     <% if product.picture.attached? && product.picture.blob.persisted? %>
       <%= render "products/picture", product: product, size: 120 %>

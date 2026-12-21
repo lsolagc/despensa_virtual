@@ -17,6 +17,7 @@ class Product < ApplicationRecord
 
   validates :barcode, uniqueness: true, format: { with: BARCODE_FORMAT }, allow_nil: true
   validates :unit, inclusion: { in: UNITS }
+  validates :minimum_stock, numericality: { greater_than: 0 }, allow_nil: true
   validate :picture_is_an_image
 
   before_save { self.searchable_name = self.class.searchable(name) }
