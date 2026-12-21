@@ -1,9 +1,21 @@
 pt-BR:
   units:
     unit: "un."
+  activemodel:
+    errors:
+      models:
+        consumption:
+          attributes:
+            quantity:
+              greater_than_stock: "é maior que o estoque (%{stock})"
+    attributes:
+      consumption:
+        quantity: "Quantidade"
   activerecord:
     errors:
       models:
+        batch:
+          consumed: "Este lote já teve baixa. Para tirá-lo da despensa, use Descartar."
         product:
           attributes:
             picture:

@@ -1,0 +1,11 @@
+<% content_for :title, "Dar baixa" %>
+
+<h1>Dar baixa</h1>
+<p>Escaneie o produto que você usou.</p>
+
+<%= form_with url: consumption_lookup_path, method: :get, class: "form" do |form| %>
+  <%= render "shared/barcode_scanner", form: form, field: :barcode %>
+  <%= form.submit "Buscar produto", name: nil, class: "button" %>
+<% end %>
+
+<p>Produto sem código? Procure na <%= link_to "Despensa", products_path %>.</p>

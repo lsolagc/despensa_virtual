@@ -127,4 +127,85 @@ class PantryTest < ActiveSupport::TestCase
 
     assert Pantry.batches_of(@rice).sole.without_expiry_date
   end
+
+  test "a Consumption takes 1 from the Batch with the earliest Expiry Date by default" do
+    Pantry.restock(@rice, quantity: 2, expiry_date: Date.new(2027, 5, 1))
+    Pantry.restock(@rice, quantity: 3, expiry_date: Date.new(2027, 1, 10))
+
+    consumption = Pantry.consume(@rice)
+
+    assert consumption.errors.none?
+    assert_equal [ [ Date.new(2027, 1, 10), 2 ], [ Date.new(2027, 5, 1), 2 ] ],
+      Pantry.batches_of(@rice).map { |batch| [ batch.expiry_date, batch.quantity ] }
+    assert_equal 4, Pantry.stock_of(@rice)
+  end
+
+  test "a Consumption spills over to the next Batch, undated Batches last, and empty Batches leave the Pantry" do
+    Pantry.restock(@rice, quantity: 4, without_expiry_date: true)
+    Pantry.restock(@rice, quantity: 2, expiry_date: Date.new(2027, 5, 1))
+    Pantry.restock(@rice, quantity: 1, expiry_date: Date.new(2027, 1, 10))
+
+    Pantry.consume(@rice, quantity: 4)
+
+    assert_equal [ [ nil, 3 ] ], Pantry.batches_of(@rice).map { |batch| [ batch.expiry_date, batch.quantity ] }
+    assert_equal 3, Pantry.stock_of(@rice)
+  end
+
+  test "consuming more than the Stock is refused and changes nothing" do
+    Pantry.restock(@rice, quantity: 2, expiry_date: Date.new(2027, 1, 10))
+    Pantry.restock(@rice, quantity: 1, without_expiry_date: true)
+
+    consumption = Pantry.consume(@rice, quantity: 4)
+
+    assert_includes consumption.errors[:quantity], "é maior que o estoque (3 un.)"
+    assert_equal [ 2, 1 ], Pantry.batches_of(@rice).map(&:quantity)
+    assert_empty @rice.stock_movements.consumption
+  end
+
+  test "a Consumption needs a positive Quantity" do
+    Pantry.restock(@rice, quantity: 2, expiry_date: Date.new(2027, 1, 10))
+
+    consumption = Pantry.consume(@rice, quantity: 0)
+
+    assert_includes consumption.errors[:quantity], "deve ser maior que 0"
+    assert_equal 2, Pantry.stock_of(@rice)
+  end
+
+  test "every Consumption is recorded as stock movements, one per Batch it took from" do
+    Pantry.restock(@rice, quantity: 1, expiry_date: Date.new(2027, 1, 10))
+    Pantry.restock(@rice, quantity: 5, expiry_date: Date.new(2027, 5, 1))
+
+    travel_to Time.zone.local(2026, 12, 22, 19, 30) do
+      Pantry.consume(@rice, quantity: 3)
+    end
+
+    movements = @rice.stock_movements.consumption.order(:id)
+    assert_equal [ 1, 2 ], movements.map(&:quantity)
+    assert movements.all? { |movement| movement.occurred_at == Time.zone.local(2026, 12, 22, 19, 30) }
+  end
+
+  test "a discarded Batch leaves the Pantry and the discard is recorded" do
+    expired = Pantry.restock(@rice, quantity: 2, expiry_date: Date.new(2026, 12, 1))
+    Pantry.restock(@rice, quantity: 3, expiry_date: Date.new(2027, 5, 1))
+
+    Pantry.discard(expired)
+
+    assert_equal [ Date.new(2027, 5, 1) ], Pantry.batches_of(@rice).map(&:expiry_date)
+    assert_equal 3, Pantry.stock_of(@rice)
+    assert_equal [ 2 ], @rice.stock_movements.discard.map(&:quantity)
+  end
+
+  test "a Restock already partly consumed can no longer be corrected or undone, only discarded" do
+    batch = Pantry.restock(@rice, quantity: 6, expiry_date: Date.new(2027, 3, 1))
+    Pantry.consume(@rice, quantity: 2)
+
+    corrected = Pantry.correct_restock(batch, quantity: 10, expiry_date: Date.new(2027, 3, 1))
+    undone = Pantry.undo_restock(batch)
+
+    message = "Este lote já teve baixa. Para tirá-lo da despensa, use Descartar."
+    assert_includes corrected.errors[:base], message
+    assert_includes undone.errors[:base], message
+    assert_equal 4, Pantry.stock_of(@rice)
+    assert_equal [ 6 ], @rice.stock_movements.restock.map(&:quantity)
+  end
 end

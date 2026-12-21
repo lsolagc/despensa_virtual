@@ -1,0 +1,19 @@
+<% content_for :title, "Dar baixa: #{@product.name}" %>
+
+<h1>Dar baixa</h1>
+<p><%= @product.name %></p>
+<p class="stock">Estoque: <%= quantity_with_unit(@consumption.stock, @product.unit) %></p>
+
+<%= form_with model: @consumption, url: product_consumptions_path(@product), class: "form" do |form| %>
+  <%= render "shared/errors", record: @consumption %>
+
+  <div class="field">
+    <%= form.label :quantity %>
+    <%= form.number_field :quantity, value: @consumption.quantity.to_i, min: 1, step: 1,
+          inputmode: "numeric", required: true %>
+  </div>
+
+  <%= form.submit "Registrar baixa", class: "button" %>
+<% end %>
+
+<p><%= link_to "Voltar", @product %></p>
