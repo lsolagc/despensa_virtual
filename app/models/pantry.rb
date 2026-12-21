@@ -13,7 +13,10 @@ module Pantry
         without_expiry_date: without_expiry_date,
         restocked_on: on
       )
-      record_movement(:restock, batch) if batch.persisted?
+      if batch.persisted?
+        record_movement(:restock, batch)
+        ShoppingList.sync(product)
+      end
       batch
     end
   end
@@ -28,6 +31,7 @@ module Pantry
     Batch.transaction do
       if batch.update(quantity: quantity, expiry_date: expiry_date, without_expiry_date: without_expiry_date)
         batch.stock_movements.restock.update_all(quantity: batch.quantity, updated_at: Time.current)
+        ShoppingList.sync(batch.product)
       end
       batch
     end
@@ -41,6 +45,7 @@ module Pantry
     Batch.transaction do
       batch.stock_movements.restock.delete_all
       batch.destroy!
+      ShoppingList.sync(batch.product)
     end
   end
 
@@ -61,6 +66,7 @@ module Pantry
         remaining -= taken
         break if remaining.zero?
       end
+      ShoppingList.sync(product)
     end
 
     consumption
@@ -72,6 +78,7 @@ module Pantry
     Batch.transaction do
       record_movement(:discard, batch)
       batch.destroy!
+      ShoppingList.sync(batch.product)
     end
   end
 
@@ -97,6 +104,10 @@ module Pantry
   def running_low
     products.where.not(minimum_stock: nil)
       .having("COALESCE(SUM(batches.quantity), 0) < products.minimum_stock")
+  end
+
+  def running_low?(product)
+    product.minimum_stock.present? && stock_of(product) < product.minimum_stock
   end
 
   # Batches that expire from +today+ to the end of the Expiry Warning Window

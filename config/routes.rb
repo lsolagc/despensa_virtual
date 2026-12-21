@@ -19,6 +19,11 @@ Rails.application.routes.draw do
   resource :product_lookup, only: :show
   resource :consumption_lookup, only: :show
   resource :settings, only: %i[ edit update ]
+  resource :shopping_list, only: :show
+  resources :shopping_list_items, only: %i[ create destroy ] do
+    resource :purchase, only: %i[ create destroy ]
+  end
+  resource :bought_shopping_list_items, only: :destroy
 
   root "home#show"
 end

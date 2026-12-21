@@ -20,6 +20,10 @@ pt-BR:
           attributes:
             picture:
               not_an_image: "precisa ser uma imagem"
+        shopping_list_item:
+          attributes:
+            product:
+              taken: "já está na lista"
     models:
       product:
         one: "Produto"
@@ -27,6 +31,9 @@ pt-BR:
       batch:
         one: "Lote"
         other: "Lotes"
+      shopping_list_item:
+        one: "Item da lista"
+        other: "Itens da lista"
     attributes:
       product:
         name: "Nome"
@@ -37,6 +44,9 @@ pt-BR:
         picture: "Foto"
       settings:
         expiry_warning_window: "Aviso de validade (dias)"
+      shopping_list_item:
+        name: "Item"
+        product: "Produto"
       batch:
         quantity: "Quantidade"
         expiry_date: "Validade"
