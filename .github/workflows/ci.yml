@@ -111,3 +111,36 @@ jobs:
           name: screenshots
           path: ${{ github.workspace }}/tmp/screenshots
           if-no-files-found: ignore
+
+  docker:
+    # The home server is a Windows PC today (amd64) and maybe a Raspberry Pi later (arm64).
+    strategy:
+      matrix:
+        runner: [ ubuntu-latest, ubuntu-24.04-arm ]
+    runs-on: ${{ matrix.runner }}
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v6
+
+      - name: Build and start the app with Docker Compose
+        run: docker compose up --detach --build --wait
+
+      - name: Serve pages behind an HTTPS proxy, like Tailscale Serve
+        run: |
+          curl --fail --silent --show-error http://127.0.0.1:3000/ \
+            -H "Host: despensa.example.ts.net" -H "X-Forwarded-Proto: https" | grep -q "Despensa"
+
+      - name: Keep data and the generated secret across a restart
+        run: |
+          docker compose exec -T web bin/rails runner 'Product.create!(name: "Arroz")'
+          before=$(docker compose exec -T web sha256sum storage/secret_key_base)
+          docker compose down
+          docker compose up --detach --wait
+          after=$(docker compose exec -T web sha256sum storage/secret_key_base)
+          test "$before" = "$after"
+          test "$(docker compose exec -T web bin/rails runner 'print Product.count' | tail -n 1)" = "1"
+
+      - name: Show container logs
+        if: failure()
+        run: docker compose logs
