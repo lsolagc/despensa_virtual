@@ -101,3 +101,9 @@ small { color: var(--muted); }
 
 .bought strong { color: var(--muted); text-decoration: line-through; }
 #bought + form { margin-top: 1rem; }
+
+/* The phone's offline copy of a page is read-only: nothing can be sent to
+   the server, and old flash messages would mislead. See service-worker.js. */
+.offline-notice { display: none; padding: 0.75rem; border-radius: 0.5rem; background: #fff8c5; }
+body[data-offline] .offline-notice { display: block; }
+body[data-offline] :is(form, .online-only, .notice, .alert) { display: none; }
