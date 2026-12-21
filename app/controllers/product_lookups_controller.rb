@@ -1,4 +1,4 @@
-# A typed (or, later, scanned) Barcode goes to its Product's Restock when the
+# A typed or scanned Barcode goes to its Product's Restock when the
 # Product is known; otherwise to the registration form, pre-filled from
 # Open Food Facts when it knows the Barcode. Product Lookup decides which.
 class ProductLookupsController < ApplicationController
