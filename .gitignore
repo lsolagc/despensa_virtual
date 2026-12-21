@@ -67,3 +67,14 @@ yarn-debug.log*
 /storage/*
 !/storage/.keep
 /public/uploads
+
+# Rails 8
+/config/*.key
+/tmp/storage/*
+!/tmp/storage/
+!/tmp/storage/.keep
+/tmp/pids/*
+!/tmp/pids/
+!/tmp/pids/.keep
+/storage/*
+!/storage/.keep
