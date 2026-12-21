@@ -1,0 +1,12 @@
+{
+  "code": "7893500018469",
+  "product": {
+    "brands": "Tio João",
+    "image_front_url": "https://images.openfoodfacts.org/images/products/789/350/001/8469/front_pt.12.400.jpg",
+    "product_name": "Tio João Rice Type 1",
+    "product_name_pt": "Arroz Tipo 1 Tio João",
+    "quantity": "1 kg"
+  },
+  "status": 1,
+  "status_verbose": "product found"
+}

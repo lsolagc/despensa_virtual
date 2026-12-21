@@ -1,5 +1,7 @@
 <%= form_with model: product, class: "form" do |form| %>
   <%= render "shared/errors", record: product %>
+  <%= render "products/source", product: product %>
+  <%= form.hidden_field :source %>
 
   <div class="field">
     <%= form.label :name %>
@@ -24,6 +26,11 @@
 
   <div class="field">
     <%= form.label :picture %>
+    <% if product.picture.attached? && product.picture.blob.persisted? %>
+      <%= render "products/picture", product: product, size: 120 %>
+      <%# Keeps a looked-up picture unless another file is chosen below. %>
+      <%= form.hidden_field :picture, value: product.picture.signed_id, id: nil %>
+    <% end %>
     <%= form.file_field :picture, accept: "image/*" %>
   </div>
 
