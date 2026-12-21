@@ -1,0 +1,30 @@
+<% content_for :title, "Despensa" %>
+
+<h1>Despensa</h1>
+
+<%= form_with url: products_path, method: :get, class: "search", role: "search" do |form| %>
+  <%= form.label :q, "Buscar produto", class: "visually-hidden" %>
+  <%= form.search_field :q, value: @search, placeholder: "Buscar produto" %>
+  <%= form.submit "Buscar", name: nil, class: "button" %>
+<% end %>
+
+<% if @products.any? %>
+  <ul id="products" class="list">
+    <% @products.each do |product| %>
+      <li>
+        <%= link_to product, class: "row" do %>
+          <%= render "picture", product: product, size: 48 %>
+          <span class="row-main">
+            <strong><%= product.name %></strong>
+            <small><%= [ product.brand, product.package_size ].compact.join(" · ") %></small>
+          </span>
+          <span class="row-stock"><%= quantity_with_unit(product.stock, product.unit) %></span>
+        <% end %>
+      </li>
+    <% end %>
+  </ul>
+<% elsif @search.present? %>
+  <p>Nenhum produto encontrado para “<%= @search %>”.</p>
+<% else %>
+  <p>Nenhum produto cadastrado ainda. <%= link_to "Cadastrar produto", new_product_path %></p>
+<% end %>

@@ -1,0 +1,24 @@
+<%= form_with model: batch, url: batch.new_record? ? product_batches_path(product) : batch_path(batch),
+      class: "form", data: { controller: "expiry" } do |form| %>
+  <%= render "shared/errors", record: batch %>
+
+  <div class="field">
+    <%= form.label :quantity %>
+    <%= form.number_field :quantity, value: batch.quantity&.to_i || 1, min: 1, step: 1,
+          inputmode: "numeric", required: true %>
+  </div>
+
+  <div class="field">
+    <%= form.label :expiry_date %>
+    <%= form.date_field :expiry_date, disabled: batch.without_expiry_date,
+          data: { expiry_target: "date" } %>
+  </div>
+
+  <div class="field field-check">
+    <%= form.check_box :without_expiry_date,
+          data: { expiry_target: "toggle", action: "expiry#toggle" } %>
+    <%= form.label :without_expiry_date %>
+  </div>
+
+  <%= form.submit submit_label, class: "button" %>
+<% end %>

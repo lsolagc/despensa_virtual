@@ -1,0 +1,47 @@
+<% content_for :title, @product.name %>
+
+<%= render "picture", product: @product, size: 160 %>
+
+<h1><%= @product.name %></h1>
+
+<dl class="details">
+  <% if @product.brand %>
+    <dt>Marca</dt><dd><%= @product.brand %></dd>
+  <% end %>
+  <% if @product.package_size %>
+    <dt>Embalagem</dt><dd><%= @product.package_size %></dd>
+  <% end %>
+  <% if @product.barcode %>
+    <dt>Código de barras</dt><dd><%= @product.barcode %></dd>
+  <% end %>
+</dl>
+
+<p class="stock">Estoque: <%= quantity_with_unit(@stock, @product.unit) %></p>
+
+<p class="actions">
+  <%= link_to "Dar entrada", new_product_batch_path(@product), class: "button" %>
+  <%= link_to "Editar produto", edit_product_path(@product) %>
+</p>
+
+<h2>Lotes</h2>
+
+<% if @batches.any? %>
+  <ul id="batches" class="list">
+    <% @batches.each do |batch| %>
+      <li id="<%= dom_id(batch) %>" class="row">
+        <span class="row-main">
+          <strong><%= quantity_with_unit(batch.quantity, @product.unit) %></strong>
+          <span><%= batch.expiry_date ? "Vence em #{l(batch.expiry_date)}" : "Sem validade" %></span>
+          <small>Entrada em <%= l(batch.restocked_on) %></small>
+        </span>
+        <span class="row-actions">
+          <%= link_to "Corrigir", edit_batch_path(batch) %>
+          <%= button_to "Desfazer", batch, method: :delete, class: "link",
+                form: { data: { turbo_confirm: "Desfazer esta entrada? O lote sai do estoque." } } %>
+        </span>
+      </li>
+    <% end %>
+  </ul>
+<% else %>
+  <p>Nenhum lote em estoque.</p>
+<% end %>

@@ -9,5 +9,10 @@ Rails.application.routes.draw do
   # get "manifest" => "rails/pwa#manifest", as: :pwa_manifest
   # get "service-worker" => "rails/pwa#service_worker", as: :pwa_service_worker
 
+  resources :products, except: :destroy do
+    resources :batches, only: %i[ new create ]
+  end
+  resources :batches, only: %i[ edit update destroy ]
+
   root "home#show"
 end

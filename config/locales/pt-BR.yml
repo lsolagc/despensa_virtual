@@ -1,0 +1,28 @@
+pt-BR:
+  units:
+    unit: "un."
+  activerecord:
+    errors:
+      models:
+        product:
+          attributes:
+            picture:
+              not_an_image: "precisa ser uma imagem"
+    models:
+      product:
+        one: "Produto"
+        other: "Produtos"
+      batch:
+        one: "Lote"
+        other: "Lotes"
+    attributes:
+      product:
+        name: "Nome"
+        brand: "Marca"
+        barcode: "Código de barras"
+        package_size: "Embalagem"
+        picture: "Foto"
+      batch:
+        quantity: "Quantidade"
+        expiry_date: "Validade"
+        without_expiry_date: "Sem validade"
