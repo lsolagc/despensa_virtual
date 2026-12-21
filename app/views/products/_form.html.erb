@@ -1,0 +1,31 @@
+<%= form_with model: product, class: "form" do |form| %>
+  <%= render "shared/errors", record: product %>
+
+  <div class="field">
+    <%= form.label :name %>
+    <%= form.text_field :name, required: true, autofocus: product.new_record? %>
+  </div>
+
+  <div class="field">
+    <%= form.label :brand %>
+    <%= form.text_field :brand %>
+  </div>
+
+  <div class="field">
+    <%= form.label :barcode %>
+    <%= form.text_field :barcode, inputmode: "numeric", pattern: "[0-9]*", autocomplete: "off" %>
+    <small>Deixe em branco para produtos sem código, como frutas ou granel.</small>
+  </div>
+
+  <div class="field">
+    <%= form.label :package_size %>
+    <%= form.text_field :package_size, placeholder: "ex.: 1 kg, 500 ml, 12 rolos" %>
+  </div>
+
+  <div class="field">
+    <%= form.label :picture %>
+    <%= form.file_field :picture, accept: "image/*" %>
+  </div>
+
+  <%= form.submit "Salvar produto", class: "button" %>
+<% end %>

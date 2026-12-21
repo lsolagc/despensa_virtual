@@ -1,0 +1,8 @@
+<% content_for :title, "Dar entrada: #{@product.name}" %>
+
+<h1>Dar entrada</h1>
+<p><%= @product.name %></p>
+
+<%= render "form", batch: @batch, product: @product, submit_label: "Dar entrada" %>
+
+<p><%= link_to "Voltar", @product %></p>

@@ -1,0 +1,4 @@
+<% if product.picture.attached? && product.picture.variable? %>
+  <%= image_tag product.picture.variant(resize_to_limit: [ size * 2, size * 2 ]),
+        alt: "", class: "picture", width: size, height: size %>
+<% end %>

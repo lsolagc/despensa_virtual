@@ -24,6 +24,21 @@
   </head>
 
   <body>
-    <%= yield %>
+    <nav class="nav">
+      <%= link_to "Início", root_path %>
+      <%= link_to "Despensa", products_path %>
+      <%= link_to "Cadastrar produto", new_product_path %>
+    </nav>
+
+    <main class="main">
+      <% if notice %>
+        <p class="notice" role="status"><%= notice %></p>
+      <% end %>
+      <% if alert %>
+        <p class="alert" role="alert"><%= alert %></p>
+      <% end %>
+
+      <%= yield %>
+    </main>
   </body>
 </html>

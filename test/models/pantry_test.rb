@@ -1,0 +1,130 @@
+require "test_helper"
+
+class PantryTest < ActiveSupport::TestCase
+  setup do
+    @rice = Product.create!(name: "Arroz Tio João 1 kg", barcode: "7893500018469")
+  end
+
+  test "a Restock of several units after one scan adds one Batch with that Quantity" do
+    batch = Pantry.restock(@rice, quantity: 6, expiry_date: Date.new(2027, 3, 1))
+
+    assert batch.persisted?
+    assert_equal 6, batch.quantity
+    assert_equal Date.new(2027, 3, 1), batch.expiry_date
+    assert_equal 6, Pantry.stock_of(@rice)
+  end
+
+  test "the same Product restocked on different days makes separate Batches" do
+    Pantry.restock(@rice, quantity: 2, expiry_date: Date.new(2027, 3, 1), on: Date.new(2026, 12, 1))
+    Pantry.restock(@rice, quantity: 3, expiry_date: Date.new(2027, 5, 1), on: Date.new(2026, 12, 21))
+
+    assert_equal [ 2, 3 ], Pantry.batches_of(@rice).map(&:quantity)
+    assert_equal 5, Pantry.stock_of(@rice)
+  end
+
+  test "Batches are listed by Expiry Date, undated ones last" do
+    Pantry.restock(@rice, quantity: 1, without_expiry_date: true)
+    Pantry.restock(@rice, quantity: 2, expiry_date: Date.new(2027, 5, 1))
+    Pantry.restock(@rice, quantity: 3, expiry_date: Date.new(2027, 1, 10))
+
+    assert_equal [ Date.new(2027, 1, 10), Date.new(2027, 5, 1), nil ],
+      Pantry.batches_of(@rice).map(&:expiry_date)
+  end
+
+  test "a Restock needs an Expiry Date or an explicit no Expiry Date" do
+    batch = Pantry.restock(@rice, quantity: 1)
+
+    assert_not batch.persisted?
+    assert_includes batch.errors[:expiry_date], "não pode ficar em branco"
+    assert_equal 0, Pantry.stock_of(@rice)
+  end
+
+  test "a Restock needs a positive Quantity" do
+    batch = Pantry.restock(@rice, quantity: 0, expiry_date: Date.new(2027, 3, 1))
+
+    assert_not batch.persisted?
+    assert_includes batch.errors[:quantity], "deve ser maior que 0"
+  end
+
+  test "every Restock is recorded as a stock movement" do
+    travel_to Time.zone.local(2026, 12, 21, 10, 0) do
+      Pantry.restock(@rice, quantity: 6, expiry_date: Date.new(2027, 3, 1))
+    end
+
+    movement = @rice.stock_movements.sole
+    assert movement.restock?
+    assert_equal 6, movement.quantity
+    assert_equal Time.zone.local(2026, 12, 21, 10, 0), movement.occurred_at
+  end
+
+  test "a rejected Restock records no stock movement" do
+    Pantry.restock(@rice, quantity: 0, expiry_date: Date.new(2027, 3, 1))
+
+    assert_empty @rice.stock_movements
+  end
+
+  test "a wrong Restock can be corrected, and its history says what really came in" do
+    batch = Pantry.restock(@rice, quantity: 60, expiry_date: Date.new(2072, 3, 1))
+
+    Pantry.correct_restock(batch, quantity: 6, expiry_date: Date.new(2027, 3, 1))
+
+    assert_equal 6, Pantry.stock_of(@rice)
+    assert_equal Date.new(2027, 3, 1), Pantry.batches_of(@rice).sole.expiry_date
+    assert_equal [ 6 ], @rice.stock_movements.map(&:quantity)
+  end
+
+  test "a correction can say the Batch has no Expiry Date" do
+    batch = Pantry.restock(@rice, quantity: 1, expiry_date: Date.new(2027, 3, 1))
+
+    Pantry.correct_restock(batch, quantity: 1, without_expiry_date: true)
+
+    assert_nil Pantry.batches_of(@rice).sole.expiry_date
+  end
+
+  test "an invalid correction changes nothing" do
+    batch = Pantry.restock(@rice, quantity: 6, expiry_date: Date.new(2027, 3, 1))
+
+    corrected = Pantry.correct_restock(batch, quantity: 0, expiry_date: Date.new(2027, 3, 1))
+
+    assert_includes corrected.errors[:quantity], "deve ser maior que 0"
+    assert_equal 6, Pantry.stock_of(@rice)
+    assert_equal [ 6 ], @rice.stock_movements.map(&:quantity)
+  end
+
+  test "a wrong Restock can be undone, leaving no trace in Stock or history" do
+    Pantry.restock(@rice, quantity: 2, expiry_date: Date.new(2027, 1, 1))
+    wrong = Pantry.restock(@rice, quantity: 6, expiry_date: Date.new(2027, 3, 1))
+
+    Pantry.undo_restock(wrong)
+
+    assert_equal 2, Pantry.stock_of(@rice)
+    assert_equal [ 2 ], @rice.stock_movements.map(&:quantity)
+  end
+
+  test "the Pantry lists every Product with its Stock, including Products with none" do
+    sugar = Product.create!(name: "Açúcar União 1 kg")
+    Pantry.restock(@rice, quantity: 2, expiry_date: Date.new(2027, 1, 1))
+    Pantry.restock(@rice, quantity: 3, expiry_date: Date.new(2027, 3, 1))
+
+    stock_by_name = Pantry.products.to_h { |product| [ product.name, product.stock ] }
+
+    assert_equal({ "Arroz Tio João 1 kg" => 5, "Açúcar União 1 kg" => 0 }, stock_by_name)
+    assert_equal [ "Açúcar União 1 kg", "Arroz Tio João 1 kg" ], Pantry.products.map(&:name)
+    assert_equal 0, Pantry.stock_of(sugar)
+  end
+
+  test "the Pantry is searchable by name, ignoring case and accents" do
+    Product.create!(name: "Açúcar União 1 kg")
+    Product.create!(name: "Café Pilão 500 g")
+
+    assert_equal [ "Açúcar União 1 kg" ], Pantry.products(search: "acucar").map(&:name)
+    assert_equal [ "Café Pilão 500 g" ], Pantry.products(search: "PILÃO").map(&:name)
+    assert_equal 3, Pantry.products(search: " ").length
+  end
+
+  test "a Batch restocked without Expiry Date is known to have none when read back" do
+    Pantry.restock(@rice, quantity: 1, without_expiry_date: true)
+
+    assert Pantry.batches_of(@rice).sole.without_expiry_date
+  end
+end

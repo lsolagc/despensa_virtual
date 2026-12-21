@@ -34,6 +34,8 @@ gem "thruster", require: false
 
 # Use Active Storage variants [https://guides.rubyonrails.org/active_storage_overview.html#transforming-images]
 gem "image_processing", "~> 2.0"
+# image_processing 2 no longer brings a processor along; Active Storage uses libvips
+gem "ruby-vips", "~> 2.2", require: false
 
 # Locale data (dates, numbers, Active Record messages) for pt-BR [https://github.com/svenfuchs/rails-i18n]
 gem "rails-i18n", "~> 8.0"
