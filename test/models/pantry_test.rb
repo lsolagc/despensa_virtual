@@ -208,4 +208,58 @@ class PantryTest < ActiveSupport::TestCase
     assert_equal 4, Pantry.stock_of(@rice)
     assert_equal [ 6 ], @rice.stock_movements.restock.map(&:quantity)
   end
+
+  test "a Product is Running Low when its Stock is below its Minimum Stock, never without one" do
+    beans = Product.create!(name: "Feijão Camil 1 kg", minimum_stock: 2)
+    oil = Product.create!(name: "Óleo Liza 900 ml", minimum_stock: 2)
+    coffee = Product.create!(name: "Café Pilão 500 g", minimum_stock: 1)
+    Pantry.restock(beans, quantity: 1, expiry_date: Date.new(2027, 3, 1))
+    Pantry.restock(oil, quantity: 2, expiry_date: Date.new(2027, 3, 1))
+    Pantry.restock(@rice, quantity: 0.5, expiry_date: Date.new(2027, 3, 1))
+
+    running_low = Pantry.running_low
+
+    assert_equal [ "Café Pilão 500 g", "Feijão Camil 1 kg" ], running_low.map(&:name)
+    assert_equal [ 0, 1 ], running_low.map(&:stock)
+  end
+
+  test "Batches are Expiring Soon from today until the end of the Expiry Warning Window, earliest first" do
+    milk = Product.create!(name: "Leite Italac 1 l")
+    Pantry.restock(@rice, quantity: 1, expiry_date: Date.new(2027, 1, 4))
+    Pantry.restock(milk, quantity: 2, expiry_date: Date.new(2026, 12, 21))
+    Pantry.restock(milk, quantity: 1, expiry_date: Date.new(2027, 1, 5))
+    Pantry.restock(milk, quantity: 1, expiry_date: Date.new(2026, 12, 20))
+    Pantry.restock(@rice, quantity: 1, without_expiry_date: true)
+
+    expiring_soon = Pantry.expiring_soon(today: Date.new(2026, 12, 21), window: 14)
+
+    assert_equal [ Date.new(2026, 12, 21), Date.new(2027, 1, 4) ], expiring_soon.map(&:expiry_date)
+    assert_equal [ "Leite Italac 1 l", "Arroz Tio João 1 kg" ], expiring_soon.map { |batch| batch.product.name }
+  end
+
+  test "expired Batches are the ones whose Expiry Date has passed, earliest first" do
+    milk = Product.create!(name: "Leite Italac 1 l")
+    Pantry.restock(milk, quantity: 1, expiry_date: Date.new(2026, 12, 21))
+    Pantry.restock(milk, quantity: 1, expiry_date: Date.new(2026, 12, 20))
+    Pantry.restock(@rice, quantity: 1, expiry_date: Date.new(2026, 11, 2))
+    Pantry.restock(@rice, quantity: 1, without_expiry_date: true)
+
+    expired = Pantry.expired(today: Date.new(2026, 12, 21))
+
+    assert_equal [ Date.new(2026, 11, 2), Date.new(2026, 12, 20) ], expired.map(&:expiry_date)
+  end
+
+  test "Expiring Soon uses the Expiry Warning Window from the settings, 14 days unless changed" do
+    Pantry.restock(@rice, quantity: 1, expiry_date: Date.new(2027, 1, 4))
+    Pantry.restock(@rice, quantity: 1, expiry_date: Date.new(2027, 1, 20))
+
+    travel_to Date.new(2026, 12, 21) do
+      assert_equal 14, Settings.current.expiry_warning_window
+      assert_equal [ Date.new(2027, 1, 4) ], Pantry.expiring_soon.map(&:expiry_date)
+
+      Settings.current.update!(expiry_warning_window: 30)
+
+      assert_equal [ Date.new(2027, 1, 4), Date.new(2027, 1, 20) ], Pantry.expiring_soon.map(&:expiry_date)
+    end
+  end
 end

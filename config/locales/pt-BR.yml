@@ -33,7 +33,10 @@ pt-BR:
         brand: "Marca"
         barcode: "Código de barras"
         package_size: "Embalagem"
+        minimum_stock: "Estoque mínimo"
         picture: "Foto"
+      settings:
+        expiry_warning_window: "Aviso de validade (dias)"
       batch:
         quantity: "Quantidade"
         expiry_date: "Validade"

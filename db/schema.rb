@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_21_174200) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_21_180100) do
   create_table "active_storage_attachments", force: :cascade do |t|
     t.string "name", null: false
     t.string "record_type", null: false
@@ -59,8 +59,15 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_21_174200) do
     t.string "source", default: "manual", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.decimal "minimum_stock", precision: 12, scale: 3
     t.index ["barcode"], name: "index_products_on_barcode", unique: true
     t.index ["searchable_name"], name: "index_products_on_searchable_name"
+  end
+
+  create_table "settings", force: :cascade do |t|
+    t.integer "expiry_warning_window", default: 14, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
   end
 
   create_table "stock_movements", force: :cascade do |t|

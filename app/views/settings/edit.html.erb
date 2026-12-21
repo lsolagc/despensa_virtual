@@ -1,0 +1,15 @@
+<% content_for :title, "Ajustes" %>
+
+<h1>Ajustes</h1>
+
+<%= form_with model: @settings, url: settings_path, method: :patch, class: "form" do |form| %>
+  <%= render "shared/errors", record: @settings %>
+
+  <div class="field">
+    <%= form.label :expiry_warning_window %>
+    <%= form.number_field :expiry_warning_window, min: 1, max: 365, step: 1, inputmode: "numeric", required: true %>
+    <small>Lotes que vencem dentro desse prazo aparecem como vencendo no início.</small>
+  </div>
+
+  <%= form.submit "Salvar ajustes", class: "button" %>
+<% end %>

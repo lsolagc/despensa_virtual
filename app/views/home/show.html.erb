@@ -6,3 +6,44 @@
   <%= render "shared/barcode_scanner", form: form, field: :barcode %>
   <%= form.submit "Buscar produto", name: nil, class: "button" %>
 <% end %>
+
+<section aria-labelledby="running-low-title">
+  <h2 id="running-low-title">Acabando</h2>
+  <% if @running_low.any? %>
+    <ul id="running-low" class="list">
+      <% @running_low.each do |product| %>
+        <li>
+          <%= link_to product, class: "row" do %>
+            <%= render "products/picture", product: product, size: 48 %>
+            <span class="row-main"><strong><%= product.name %></strong></span>
+            <span class="row-stock">
+              <%= quantity_with_unit(product.stock, product.unit) %> de <%= quantity_with_unit(product.minimum_stock, product.unit) %>
+            </span>
+          <% end %>
+        </li>
+      <% end %>
+    </ul>
+  <% else %>
+    <p>Nenhum produto abaixo do estoque mínimo.</p>
+  <% end %>
+</section>
+
+<section aria-labelledby="expiring-soon-title">
+  <h2 id="expiring-soon-title">Vencendo em até <%= pluralize(@expiry_warning_window, "dia", plural: "dias") %></h2>
+  <% if @expiring_soon.any? %>
+    <ul id="expiring-soon" class="list">
+      <%= render partial: "home/batch", collection: @expiring_soon %>
+    </ul>
+  <% else %>
+    <p>Nenhum lote vencendo.</p>
+  <% end %>
+</section>
+
+<% if @expired.any? %>
+  <section aria-labelledby="expired-title">
+    <h2 id="expired-title">Vencidos</h2>
+    <ul id="expired" class="list">
+      <%= render partial: "home/batch", collection: @expired %>
+    </ul>
+  </section>
+<% end %>
