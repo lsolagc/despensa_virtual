@@ -2,6 +2,9 @@
 // where there may be no signal or the server at home may be off (ADR 0001).
 // Every other screen shows the offline page instead.
 //
+// It also shows the weekly Market Reminder that the server pushes, and opens
+// the Shopping List when the notification is tapped.
+//
 // The cache holds the two pages and the files they use (styles, scripts and
 // product pictures). The list is refreshed whenever it is opened online and
 // after every change made online, since a Restock or a Consumption can change
@@ -40,6 +43,33 @@ self.addEventListener("fetch", (event) => {
     event.respondWith(fetch(request).catch(() => caches.match(request).then((cached) => cached || Response.error())))
   }
 })
+
+self.addEventListener("push", (event) => {
+  const { title, body, url } = event.data.json()
+  event.waitUntil(self.registration.showNotification(title, {
+    body,
+    icon: "/icon-192.png",
+    lang: "pt-BR",
+    tag: "market-reminder",
+    data: { url }
+  }))
+})
+
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close()
+  event.waitUntil(openPage(event.notification.data.url))
+})
+
+// Reuses an open window of the app when there is one.
+async function openPage(path) {
+  const url = new URL(path, self.location.origin).href
+  const windows = await self.clients.matchAll({ type: "window", includeUncontrolled: true })
+  const open = windows.find((client) => new URL(client.url).origin === self.location.origin)
+  if (!open) return self.clients.openWindow(url)
+
+  await open.focus()
+  return open.navigate(url)
+}
 
 // Turbo fetches pages instead of navigating, so a page is anything that asks
 // for HTML.

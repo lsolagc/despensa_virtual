@@ -11,5 +11,42 @@
     <small>Lotes que vencem dentro desse prazo aparecem como vencendo no início.</small>
   </div>
 
+  <fieldset class="form">
+    <legend>Lembrete de mercado</legend>
+    <p>Uma vez por semana, o celular avisa quantos itens há na lista de compras. Se a lista estiver vazia, não avisa.</p>
+
+    <div class="field">
+      <%= form.label :market_reminder_weekday %>
+      <%= form.select :market_reminder_weekday, t("date.day_names").map(&:capitalize).each_with_index.to_a %>
+    </div>
+
+    <div class="field">
+      <%= form.label :market_reminder_time %>
+      <%= form.time_field :market_reminder_time, required: true %>
+      <small>Se o computador de casa estiver desligado nessa hora, o lembrete sai quando ele ligar, no mesmo dia.</small>
+    </div>
+  </fieldset>
+
   <%= form.submit "Salvar ajustes", class: "button" %>
 <% end %>
+
+<section class="form" id="market-reminder-devices"
+         data-controller="push-subscription"
+         data-push-subscription-public-key-value="<%= VapidKeys.public_key.delete("=") %>"
+         data-push-subscription-url-value="<%= push_subscription_path %>">
+  <h2>Notificações do lembrete</h2>
+
+  <p>
+    <% devices = PushSubscription.count %>
+    <%= devices.zero? ? "Nenhum aparelho recebe o lembrete." : "#{devices} #{devices == 1 ? "aparelho recebe" : "aparelhos recebem"} o lembrete." %>
+  </p>
+
+  <p data-push-subscription-target="status" role="status"></p>
+
+  <button type="button" class="button" hidden data-push-subscription-target="enable" data-action="push-subscription#enable">
+    Ativar lembrete neste celular
+  </button>
+  <button type="button" class="button button-secondary" hidden data-push-subscription-target="disable" data-action="push-subscription#disable">
+    Desativar neste celular
+  </button>
+</section>

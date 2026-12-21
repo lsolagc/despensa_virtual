@@ -40,6 +40,9 @@ gem "ruby-vips", "~> 2.2", require: false
 # Locale data (dates, numbers, Active Record messages) for pt-BR [https://github.com/svenfuchs/rails-i18n]
 gem "rails-i18n", "~> 8.0"
 
+# Send the Market Reminder as Web Push, signed with VAPID keys [https://github.com/pushpad/web-push]
+gem "web-push", "~> 3.1"
+
 group :development, :test do
   # See https://guides.rubyonrails.org/debugging_rails_applications.html#debugging-with-the-debug-gem
   gem "debug", platforms: %i[ mri windows ], require: "debug/prelude"

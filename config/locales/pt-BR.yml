@@ -44,6 +44,8 @@ pt-BR:
         picture: "Foto"
       settings:
         expiry_warning_window: "Aviso de validade (dias)"
+        market_reminder_weekday: "Dia do lembrete"
+        market_reminder_time: "Horário do lembrete"
       shopping_list_item:
         name: "Item"
         product: "Produto"

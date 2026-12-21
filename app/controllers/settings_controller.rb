@@ -18,6 +18,6 @@ class SettingsController < ApplicationController
     end
 
     def settings_params
-      params.expect(settings: %i[ expiry_warning_window ])
+      params.expect(settings: %i[ expiry_warning_window market_reminder_weekday market_reminder_time ])
     end
 end

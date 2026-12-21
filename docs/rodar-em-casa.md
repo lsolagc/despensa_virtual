@@ -6,7 +6,7 @@ No fim você terá:
 
 - o app rodando no PC, sozinho, sempre que o Docker Desktop estiver aberto;
 - um endereço como `https://despensa.seu-tailnet.ts.net` que abre no celular em casa e na rua (no 4G também);
-- os dados (bancos SQLite, fotos e a chave secreta do app) num volume do Docker chamado `despensa_storage`, que você pode copiar como backup.
+- os dados (bancos SQLite, fotos, a chave secreta do app e as chaves das notificações) num volume do Docker chamado `despensa_storage`, que você pode copiar como backup.
 
 Ninguém fora da sua rede Tailscale consegue abrir o app. A porta 3000 só aceita conexões do próprio PC, e o Tailscale é quem leva o celular até ela.
 
@@ -71,6 +71,20 @@ O celular guarda a última versão da lista de compras. Se ele não alcançar o 
 
 A cópia se atualiza sozinha sempre que você abre a lista com conexão e depois de qualquer mudança feita no app (marcar comprado, dar entrada, dar baixa...). Para garantir a lista mais recente, abra a tela **Lista** antes de sair de casa. Marcar itens como comprados só funciona com conexão.
 
+## Lembrete de mercado
+
+Uma vez por semana, no dia e horário que você escolher, o celular recebe uma notificação dizendo quantos itens há na lista de compras. Tocar nela abre a lista. Se a lista estiver vazia (ou tudo já estiver marcado como comprado), não chega nada naquela semana.
+
+1. No celular, abra a Despensa pelo endereço do Tailscale (`https://...ts.net`). Pelo IP do PC as notificações não funcionam.
+2. Toque em **Ajustes**, escolha o **Dia do lembrete** e o **Horário do lembrete** e toque em **Salvar ajustes**. Vem configurado para sábado às 09:00.
+3. Ainda em **Ajustes**, toque em **Ativar lembrete neste celular** e permita as notificações quando o Chrome perguntar. A tela passa a mostrar "1 aparelho recebe o lembrete."
+
+Para parar de receber, toque em **Desativar neste celular** na mesma tela.
+
+O PC precisa estar ligado para mandar o lembrete. Se ele estiver desligado no horário, o lembrete sai quando ele ligar, desde que ainda seja o mesmo dia. Mudar o dia ou o horário depois que o lembrete da semana já saiu só vale a partir da semana seguinte: nunca chegam dois na mesma semana.
+
+As notificações passam pelo serviço de push do Google, que só entrega a mensagem ao celular: o conteúdo vai criptografado e o Google não consegue lê-lo.
+
 ## Atualizar o app
 
 Quando houver mudanças novas no repositório:
@@ -85,7 +99,7 @@ Os dados ficam no volume e não são apagados ao reconstruir.
 
 ## Backup
 
-Tudo que importa está no volume `despensa_storage`: os bancos SQLite, as fotos dos produtos e a chave secreta. Para copiar com segurança, pare o app antes (assim o SQLite não está no meio de uma escrita):
+Tudo que importa está no volume `despensa_storage`: os bancos SQLite, as fotos dos produtos, a chave secreta e as chaves das notificações (sem elas, o celular precisaria ativar o lembrete de novo). Para copiar com segurança, pare o app antes (assim o SQLite não está no meio de uma escrita):
 
 ```powershell
 cd ~\despensa_virtual
@@ -115,6 +129,7 @@ Troque `despensa-2026-12-21.tar.gz` pelo nome do seu arquivo. O mesmo backup ser
 - **`exec /rails/bin/docker-entrypoint: no such file or directory`** ao subir: o Git converteu as quebras de linha para o formato do Windows. O repositório já pede para não fazer isso (`.gitattributes`), mas um clone antigo pode estar assim. Clone de novo, ou rode `git rm --cached -r . ; git reset --hard` dentro da pasta.
 - **A câmera não abre no celular**: confira se o endereço começa com `https://` e termina em `.ts.net`. Pelo IP do PC (`http://192.168...`) o navegador bloqueia a câmera.
 - **O celular não encontra o endereço**: o Tailscale do celular está ativo e na mesma conta? O PC está ligado, com o Docker Desktop aberto? `tailscale serve status` no PC ainda mostra o endereço?
+- **O lembrete não chega**: em **Ajustes**, a tela diz "1 aparelho recebe o lembrete."? No Android, confira em **Configurações > Apps > Chrome > Notificações** (ou no app Despensa instalado) se as notificações estão permitidas. Se a lista estava vazia no horário, o lembrete daquela semana não sai.
 - **Ver o que o app está registrando**: `docker compose logs -f web`.
 
 ## Mais tarde: Raspberry Pi
