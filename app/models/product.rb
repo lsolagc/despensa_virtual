@@ -8,6 +8,7 @@ class Product < ApplicationRecord
   has_one_attached :picture
   has_many :batches, dependent: :destroy
   has_many :stock_movements, dependent: :destroy
+  has_many :shopping_list_items, dependent: :destroy
 
   normalizes :name, :brand, :package_size, with: ->(value) { value.strip.presence }
   normalizes :barcode, with: ->(value) { value.gsub(/\s/, "").presence }
@@ -21,6 +22,8 @@ class Product < ApplicationRecord
   validate :picture_is_an_image
 
   before_save { self.searchable_name = self.class.searchable(name) }
+  # A new Minimum Stock can make the Product Running Low, or stop it being.
+  after_save { ShoppingList.sync(self) if saved_change_to_minimum_stock? }
 
   def self.barcode?(text)
     BARCODE_FORMAT.match?(text.to_s)
