@@ -9,6 +9,11 @@ class Batch < ApplicationRecord
   validates :quantity, numericality: { greater_than: 0 }
   validates :expiry_date, presence: true, unless: :without_expiry_date
 
+  # Whether a Consumption already took part of this Batch.
+  def consumed?
+    stock_movements.consumption.exists?
+  end
+
   after_find { self.without_expiry_date = expiry_date.nil? }
   before_validation { self.expiry_date = nil if without_expiry_date }
 end

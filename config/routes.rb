@@ -11,9 +11,13 @@ Rails.application.routes.draw do
 
   resources :products, except: :destroy do
     resources :batches, only: %i[ new create ]
+    resources :consumptions, only: %i[ new create ]
   end
-  resources :batches, only: %i[ edit update destroy ]
+  resources :batches, only: %i[ edit update destroy ] do
+    resource :discard, only: :create
+  end
   resource :product_lookup, only: :show
+  resource :consumption_lookup, only: :show
 
   root "home#show"
 end

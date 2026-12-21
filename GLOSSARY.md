@@ -56,6 +56,10 @@ _Avoid_: Check-in, purchase, entry
 Removing **Quantity** of a **Product** from the **Pantry** because it was used, always from the **Batch** with the earliest **Expiry Date** first.
 _Avoid_: Withdrawal, write-off, usage
 
+**Discard**:
+Removing a whole **Batch** from the **Pantry** because it can no longer be used, usually because it expired. Unlike undoing a **Restock**, the **Batch** stays in the history.
+_Avoid_: Write-off, throw away, delete
+
 ### Alerts
 
 **Minimum Stock**:

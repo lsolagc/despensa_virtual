@@ -22,6 +22,9 @@
 
 <p class="actions">
   <%= link_to "Dar entrada", new_product_batch_path(@product), class: "button" %>
+  <% if @stock.positive? %>
+    <%= link_to "Dar baixa", new_product_consumption_path(@product), class: "button" %>
+  <% end %>
   <%= link_to "Editar produto", edit_product_path(@product) %>
 </p>
 
@@ -33,13 +36,17 @@
       <li id="<%= dom_id(batch) %>" class="row">
         <span class="row-main">
           <strong><%= quantity_with_unit(batch.quantity, @product.unit) %></strong>
-          <span><%= batch.expiry_date ? "Vence em #{l(batch.expiry_date)}" : "Sem validade" %></span>
+          <span><%= expiry_text(batch) %></span>
           <small>Entrada em <%= l(batch.restocked_on) %></small>
         </span>
         <span class="row-actions">
-          <%= link_to "Corrigir", edit_batch_path(batch) %>
-          <%= button_to "Desfazer", batch, method: :delete, class: "link",
-                form: { data: { turbo_confirm: "Desfazer esta entrada? O lote sai do estoque." } } %>
+          <% unless batch.consumed? %>
+            <%= link_to "Corrigir", edit_batch_path(batch) %>
+            <%= button_to "Desfazer", batch, method: :delete, class: "link",
+                  form: { data: { turbo_confirm: "Desfazer esta entrada? O lote sai do estoque." } } %>
+          <% end %>
+          <%= button_to "Descartar", batch_discard_path(batch), class: "link",
+                form: { data: { turbo_confirm: "Descartar este lote? Ele sai do estoque." } } %>
         </span>
       </li>
     <% end %>

@@ -20,7 +20,11 @@ module Pantry
 
   # Fixes a Restock typed wrong. The correction replaces the original
   # numbers, also in the history, since the wrong ones never happened.
+  # Once part of the Batch was consumed, the Restock is history: the
+  # Batch can only be discarded.
   def correct_restock(batch, quantity:, expiry_date: nil, without_expiry_date: false)
+    return refuse_change_after_consumption(batch) if batch.consumed?
+
     Batch.transaction do
       if batch.update(quantity: quantity, expiry_date: expiry_date, without_expiry_date: without_expiry_date)
         batch.stock_movements.restock.update_all(quantity: batch.quantity, updated_at: Time.current)
@@ -30,9 +34,43 @@ module Pantry
   end
 
   # Takes back a Restock that should not have happened, with its history.
+  # Like a correction, refused once part of the Batch was consumed.
   def undo_restock(batch)
+    return refuse_change_after_consumption(batch) if batch.consumed?
+
     Batch.transaction do
       batch.stock_movements.restock.delete_all
+      batch.destroy!
+    end
+  end
+
+  # Takes +quantity+ of +product+ out of the Pantry, from the Batch that
+  # expires first, and returns the Consumption. Asking for more than the
+  # Stock changes nothing and leaves the reason in the Consumption's errors.
+  def consume(product, quantity: 1)
+    consumption = Consumption.new(product: product, quantity: quantity)
+
+    Batch.transaction do
+      next unless consumption.valid?
+
+      remaining = consumption.quantity
+      batches_of(product).each do |batch|
+        taken = [ remaining, batch.quantity ].min
+        record_movement(:consumption, batch, quantity: taken)
+        taken == batch.quantity ? batch.destroy! : batch.update!(quantity: batch.quantity - taken)
+        remaining -= taken
+        break if remaining.zero?
+      end
+    end
+
+    consumption
+  end
+
+  # Throws a Batch away, usually because it expired. Unlike undoing a
+  # Restock, the Batch did exist, so the history keeps it.
+  def discard(batch)
+    Batch.transaction do
+      record_movement(:discard, batch)
       batch.destroy!
     end
   end
@@ -63,9 +101,14 @@ module Pantry
   end
 
   private
-    def record_movement(kind, batch)
+    def refuse_change_after_consumption(batch)
+      batch.errors.add(:base, :consumed)
+      batch
+    end
+
+    def record_movement(kind, batch, quantity: batch.quantity)
       batch.stock_movements.create!(
-        kind: kind, product: batch.product, quantity: batch.quantity, occurred_at: Time.current
+        kind: kind, product: batch.product, quantity: quantity, occurred_at: Time.current
       )
     end
 end
