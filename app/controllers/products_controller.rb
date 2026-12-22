@@ -19,7 +19,7 @@ class ProductsController < ApplicationController
     @product = Product.new(product_params)
 
     if @product.save
-      redirect_to new_product_batch_path(@product), notice: "Produto cadastrado."
+      redirect_to new_product_batch_path(@product), notice: t(".created")
     else
       render :new, status: :unprocessable_content
     end
@@ -30,7 +30,7 @@ class ProductsController < ApplicationController
 
   def update
     if @product.update(product_params)
-      redirect_to @product, notice: "Produto atualizado."
+      redirect_to @product, notice: t(".updated")
     else
       render :edit, status: :unprocessable_content
     end
