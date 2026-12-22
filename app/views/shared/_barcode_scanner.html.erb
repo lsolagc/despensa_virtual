@@ -1,0 +1,27 @@
+<%# A Barcode field that can also be filled from a photo or the live camera.
+    Once a Barcode is read the form is submitted, as if it had been typed, so any
+    form that takes a Barcode gets scanning by rendering this inside it:
+      render "shared/barcode_scanner", form: form, field: :barcode
+    Its texts, the ones the JavaScript shows included, are in the locale files. %>
+<div class="scanner" data-controller="barcode-scanner"
+     data-barcode-scanner-wasm-url-value="<%= asset_path("zxing_reader.wasm") %>"
+     data-barcode-scanner-messages-value="<%= t(".messages").to_json %>">
+  <div class="field">
+    <%= form.label field, Product.human_attribute_name(:barcode) %>
+    <%= form.text_field field, inputmode: "numeric", pattern: "[0-9 ]*", autocomplete: "off", required: true,
+          data: { barcode_scanner_target: "input" } %>
+  </div>
+
+  <div class="scanner-actions">
+    <label class="button button-secondary">
+      <%= t(".take_photo") %>
+      <%= tag.input type: "file", accept: "image/*", capture: "environment", class: "visually-hidden",
+            data: { barcode_scanner_target: "photo", action: "barcode-scanner#readPhoto" } %>
+    </label>
+    <button type="button" class="button button-secondary"
+            data-barcode-scanner-target="camera" data-action="barcode-scanner#toggleCamera"><%= t(".messages.start_camera") %></button>
+  </div>
+
+  <video class="scanner-video" data-barcode-scanner-target="video" playsinline muted hidden></video>
+  <p class="scanner-status" data-barcode-scanner-target="status" role="status"></p>
+</div>
