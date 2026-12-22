@@ -26,3 +26,17 @@ pt-BR:
         quantity: "Quantidade"
         expiry_date: "Validade"
         without_expiry_date: "Sem validade"
+  shared:
+    barcode_scanner:
+      take_photo: "Tirar foto"
+      messages:
+        stop_camera: "Parar câmera"
+        start_camera: "Usar câmera"
+        camera_needs_https: "A câmera ao vivo só funciona com conexão segura (HTTPS). Use “Tirar foto” ou digite o código."
+        reading_photo: "Lendo o código de barras…"
+        not_found_in_photo: "Não encontramos um código de barras nesta foto. Tente de novo mais de perto ou digite o código."
+        photo_failed: "Não conseguimos ler a foto. Digite o código de barras."
+        camera_denied: "Sem permissão para usar a câmera. Libere a câmera para este site ou use “Tirar foto”."
+        camera_failed: "Não conseguimos abrir a câmera. Use “Tirar foto” ou digite o código."
+        point_camera: "Aponte a câmera para o código de barras."
+        found: "Código lido: %{barcode}"
