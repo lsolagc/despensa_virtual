@@ -5,7 +5,7 @@ class PurchasesController < ApplicationController
 
   def create
     if ShoppingList.mark_bought(@item)
-      redirect_to shopping_list_path, notice: "#{@item.name} comprado."
+      redirect_to shopping_list_path, notice: t(".bought", name: @item.name)
     else
       redirect_to shopping_list_path, alert: @item.errors.full_messages.to_sentence
     end

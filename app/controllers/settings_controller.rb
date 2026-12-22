@@ -6,7 +6,7 @@ class SettingsController < ApplicationController
 
   def update
     if @settings.update(settings_params)
-      redirect_to edit_settings_path, notice: "Ajustes salvos."
+      redirect_to edit_settings_path, notice: t(".saved")
     else
       render :edit, status: :unprocessable_content
     end
