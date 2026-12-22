@@ -1,8 +1,8 @@
-<% content_for :title, "Corrigir entrada: #{@batch.product.name}" %>
+<% content_for :title, t(".page_title", name: @batch.product.name) %>
 
-<h1>Corrigir entrada</h1>
+<h1><%= t(".title") %></h1>
 <p><%= @batch.product.name %></p>
 
-<%= render "form", batch: @batch, product: @batch.product, submit_label: "Salvar correção" %>
+<%= render "form", batch: @batch, product: @batch.product, submit_label: t(".submit") %>
 
-<p><%= link_to "Voltar", @batch.product %></p>
+<p><%= link_to t("back"), @batch.product %></p>

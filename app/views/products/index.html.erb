@@ -1,11 +1,11 @@
-<% content_for :title, "Despensa" %>
+<% content_for :title, t(".title") %>
 
-<h1>Despensa</h1>
+<h1><%= t(".title") %></h1>
 
 <%= form_with url: products_path, method: :get, class: "search", role: "search" do |form| %>
-  <%= form.label :q, "Buscar produto", class: "visually-hidden" %>
-  <%= form.search_field :q, value: @search, placeholder: "Buscar produto" %>
-  <%= form.submit "Buscar", name: nil, class: "button" %>
+  <%= form.label :q, t(".search_label"), class: "visually-hidden" %>
+  <%= form.search_field :q, value: @search, placeholder: t(".search_label") %>
+  <%= form.submit t(".search"), name: nil, class: "button" %>
 <% end %>
 
 <% if @products.any? %>
@@ -24,7 +24,7 @@
     <% end %>
   </ul>
 <% elsif @search.present? %>
-  <p>Nenhum produto encontrado para “<%= @search %>”.</p>
+  <p><%= t(".no_results", search: @search) %></p>
 <% else %>
-  <p>Nenhum produto cadastrado ainda. <%= link_to "Cadastrar produto", new_product_path %></p>
+  <p><%= t(".empty") %> <%= link_to t(".new_product"), new_product_path %></p>
 <% end %>

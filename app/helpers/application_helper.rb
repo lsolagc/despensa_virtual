@@ -5,7 +5,7 @@ module ApplicationHelper
 
   def expiry_text(batch, today: Date.current)
     if batch.expiry_date.nil?
-      t("batches.expiry.none")
+      Batch.human_attribute_name(:without_expiry_date)
     elsif batch.expiry_date < today
       t("batches.expiry.expired_on", date: l(batch.expiry_date))
     else

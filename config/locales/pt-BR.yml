@@ -38,20 +38,90 @@ pt-BR:
         quantity: "Quantidade"
         expiry_date: "Validade"
         without_expiry_date: "Sem validade"
+  shared:
+    errors:
+      title: "Não foi possível salvar:"
+    barcode_scanner:
+      take_photo: "Tirar foto"
+      messages:
+        stop_camera: "Parar câmera"
+        start_camera: "Usar câmera"
+        camera_needs_https: "A câmera ao vivo só funciona com conexão segura (HTTPS). Use “Tirar foto” ou digite o código."
+        reading_photo: "Lendo o código de barras…"
+        not_found_in_photo: "Não encontramos um código de barras nesta foto. Tente de novo mais de perto ou digite o código."
+        photo_failed: "Não conseguimos ler a foto. Digite o código de barras."
+        camera_denied: "Sem permissão para usar a câmera. Libere a câmera para este site ou use “Tirar foto”."
+        camera_failed: "Não conseguimos abrir a câmera. Use “Tirar foto” ou digite o código."
+        point_camera: "Aponte a câmera para o código de barras."
+        found: "Código lido: %{barcode}"
+  app_name: "Despensa"
+  back: "Voltar"
   layouts:
     application:
-      nav:
-        consumption: "Dar baixa"
-  batches:
-    expiry:
-      none: "Sem validade"
-      expires_on: "Vence em %{date}"
-      expired_on: "Venceu em %{date}"
-  products:
+      home: "Início"
+      pantry: "Despensa"
+      consumption: "Dar baixa"
+      new_product: "Cadastrar produto"
+  home:
     show:
+      look_up: "Buscar produto"
+  products:
+    index:
+      title: "Despensa"
+      search_label: "Buscar produto"
+      search: "Buscar"
+      no_results: "Nenhum produto encontrado para “%{search}”."
+      empty: "Nenhum produto cadastrado ainda."
+      new_product: "Cadastrar produto"
+    new:
+      title: "Cadastrar produto"
+    edit:
+      page_title: "Editar %{name}"
+      title: "Editar produto"
+    form:
+      barcode_hint: "Deixe em branco para produtos sem código, como frutas ou granel."
+      package_size_placeholder: "ex.: 1 kg, 500 ml, 12 rolos"
+      submit: "Salvar produto"
+    source:
+      data_from_html: "Dados: %{source}"
+    show:
+      stock: "Estoque: %{quantity}"
+      restock: "Dar entrada"
       consume: "Dar baixa"
+      edit: "Editar produto"
+      restocked_on: "Entrada em %{date}"
+      correct: "Corrigir"
+      undo: "Desfazer"
+      undo_confirm: "Desfazer esta entrada? O lote sai do estoque."
       discard: "Descartar"
       discard_confirm: "Descartar este lote? Ele sai do estoque."
+      no_batches: "Nenhum lote em estoque."
+    create:
+      created: "Produto cadastrado."
+    update:
+      updated: "Produto atualizado."
+  batches:
+    expiry:
+      expires_on: "Vence em %{date}"
+      expired_on: "Venceu em %{date}"
+    new:
+      page_title: "Dar entrada: %{name}"
+      title: "Dar entrada"
+      submit: "Dar entrada"
+    edit:
+      page_title: "Corrigir entrada: %{name}"
+      title: "Corrigir entrada"
+      submit: "Salvar correção"
+    create:
+      restocked: "Entrada registrada."
+    update:
+      corrected: "Entrada corrigida."
+    destroy:
+      undone: "Entrada desfeita."
+  product_lookups:
+    show:
+      not_found: "Não encontramos este código no Open Food Facts. Preencha os dados do produto."
+      found: "Confira os dados antes de salvar."
   consumption_lookups:
     show:
       title: "Dar baixa"
@@ -66,7 +136,6 @@ pt-BR:
       title_with_product: "Dar baixa: %{product}"
       stock: "Estoque: %{quantity}"
       submit: "Registrar baixa"
-      back: "Voltar"
     create:
       recorded: "Baixa registrada."
   discards:
