@@ -1,8 +1,8 @@
-<% content_for :title, "Despensa" %>
+<% content_for :title, t("app_name") %>
 
-<h1>Despensa</h1>
+<h1><%= t("app_name") %></h1>
 
 <%= form_with url: product_lookup_path, method: :get, class: "form" do |form| %>
   <%= render "shared/barcode_scanner", form: form, field: :barcode %>
-  <%= form.submit "Buscar produto", name: nil, class: "button" %>
+  <%= form.submit t(".look_up"), name: nil, class: "button" %>
 <% end %>
