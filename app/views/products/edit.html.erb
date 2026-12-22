@@ -1,7 +1,7 @@
-<% content_for :title, "Editar #{@product.name}" %>
+<% content_for :title, t(".page_title", name: @product.name) %>
 
-<h1>Editar produto</h1>
+<h1><%= t(".title") %></h1>
 
 <%= render "form", product: @product %>
 
-<p><%= link_to "Voltar", @product %></p>
+<p><%= link_to t("back"), @product %></p>

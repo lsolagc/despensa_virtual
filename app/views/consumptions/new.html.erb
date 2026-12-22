@@ -1,8 +1,8 @@
-<% content_for :title, "Dar baixa: #{@product.name}" %>
+<% content_for :title, t(".title_with_product", product: @product.name) %>
 
-<h1>Dar baixa</h1>
+<h1><%= t(".title") %></h1>
 <p><%= @product.name %></p>
-<p class="stock">Estoque: <%= quantity_with_unit(@consumption.stock, @product.unit) %></p>
+<p class="stock"><%= t(".stock", quantity: quantity_with_unit(@consumption.stock, @product.unit)) %></p>
 
 <%= form_with model: @consumption, url: product_consumptions_path(@product), class: "form" do |form| %>
   <%= render "shared/errors", record: @consumption %>
@@ -13,7 +13,7 @@
           inputmode: "numeric", required: true %>
   </div>
 
-  <%= form.submit "Registrar baixa", class: "button" %>
+  <%= form.submit t(".submit"), class: "button" %>
 <% end %>
 
-<p><%= link_to "Voltar", @product %></p>
+<p><%= link_to t("back"), @product %></p>
