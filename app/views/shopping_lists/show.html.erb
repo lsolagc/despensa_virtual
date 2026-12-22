@@ -1,6 +1,6 @@
-<% content_for :title, "Lista de compras" %>
+<% content_for :title, t(".title") %>
 
-<h1>Lista de compras</h1>
+<h1><%= t(".title") %></h1>
 
 <%# Shown only by the phone's offline copy, see service-worker.js. %>
 <p class="offline-notice" role="status">
@@ -8,19 +8,19 @@
 </p>
 
 <%= form_with model: ShoppingListItem.new, class: "search" do |form| %>
-  <%= form.label :name, "Item", class: "visually-hidden" %>
-  <%= form.text_field :name, placeholder: "Produto ou texto livre", list: "product-names",
+  <%= form.label :name, class: "visually-hidden" %>
+  <%= form.text_field :name, placeholder: t(".new_item_placeholder"), list: "product-names",
         autocomplete: "off", required: true %>
   <datalist id="product-names">
     <% @product_names.each do |name| %>
       <option value="<%= name %>"></option>
     <% end %>
   </datalist>
-  <%= form.submit "Adicionar", name: nil, class: "button" %>
+  <%= form.submit t(".add"), name: nil, class: "button" %>
 <% end %>
 
 <section aria-labelledby="to-buy-title">
-  <h2 id="to-buy-title">Para comprar</h2>
+  <h2 id="to-buy-title"><%= t(".to_buy") %></h2>
   <% if @to_buy.any? %>
     <ul id="to-buy" class="list">
       <% @to_buy.each do |item| %>
@@ -29,40 +29,42 @@
           <span class="row-main">
             <strong><%= item.name %></strong>
             <% if item.suggested? %>
-              <small>Acabando: <%= quantity_with_unit(@stocks.fetch(item.product_id, 0), item.product.unit) %> de <%= quantity_with_unit(item.product.minimum_stock, item.product.unit) %></small>
+              <small><%= t(".running_low",
+                    stock: quantity_with_unit(@stocks.fetch(item.product_id, 0), item.product.unit),
+                    minimum: quantity_with_unit(item.product.minimum_stock, item.product.unit)) %></small>
             <% end %>
           </span>
           <span class="row-actions">
-            <%= button_to "Comprei", shopping_list_item_purchase_path(item), class: "button" %>
+            <%= button_to t(".mark_bought"), shopping_list_item_purchase_path(item), class: "button" %>
             <% unless item.suggested? %>
-              <%= button_to "Remover", shopping_list_item_path(item), method: :delete, class: "link" %>
+              <%= button_to t(".remove"), shopping_list_item_path(item), method: :delete, class: "link" %>
             <% end %>
           </span>
         </li>
       <% end %>
     </ul>
   <% else %>
-    <p>Nada para comprar.</p>
+    <p><%= t(".nothing_to_buy") %></p>
   <% end %>
 </section>
 
 <% if @bought.any? %>
   <section aria-labelledby="bought-title">
-    <h2 id="bought-title">Comprados</h2>
-    <p>Ao guardar as compras, dê entrada para atualizar a despensa.</p>
+    <h2 id="bought-title"><%= t(".bought") %></h2>
+    <p><%= t(".restock_hint") %></p>
     <ul id="bought" class="list">
       <% @bought.each do |item| %>
         <li id="<%= dom_id(item) %>" class="row bought">
           <%= render "products/picture", product: item.product, size: 48 if item.product %>
           <span class="row-main"><strong><%= item.name %></strong></span>
           <span class="row-actions">
-            <%= link_to "Dar entrada", restock_path_for(item), class: "button button-secondary online-only" %>
-            <%= button_to "Desmarcar", shopping_list_item_purchase_path(item), method: :delete, class: "link" %>
+            <%= link_to t(".restock"), restock_path_for(item), class: "button button-secondary online-only" %>
+            <%= button_to t(".unmark_bought"), shopping_list_item_purchase_path(item), method: :delete, class: "link" %>
           </span>
         </li>
       <% end %>
     </ul>
-    <%= button_to "Limpar comprados", bought_shopping_list_items_path, method: :delete, class: "button button-secondary",
-          form: { data: { turbo_confirm: "Tirar os itens comprados da lista?" } } %>
+    <%= button_to t(".clear_bought"), bought_shopping_list_items_path, method: :delete, class: "button button-secondary",
+          form: { data: { turbo_confirm: t(".clear_bought_confirm") } } %>
   </section>
 <% end %>

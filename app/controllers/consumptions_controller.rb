@@ -11,7 +11,7 @@ class ConsumptionsController < ApplicationController
     @consumption = Pantry.consume(@product, quantity: params.expect(consumption: [ :quantity ])[:quantity])
 
     if @consumption.errors.none?
-      redirect_to @product, notice: "Baixa registrada."
+      redirect_to @product, notice: t(".recorded")
     else
       render :new, status: :unprocessable_content
     end

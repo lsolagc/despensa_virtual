@@ -13,7 +13,7 @@ class BatchesController < ApplicationController
     @batch = Pantry.restock(@product, **restock_params)
 
     if @batch.persisted?
-      redirect_to @product, notice: "Entrada registrada."
+      redirect_to @product, notice: t(".restocked")
     else
       render :new, status: :unprocessable_content
     end
@@ -24,7 +24,7 @@ class BatchesController < ApplicationController
 
   def update
     if Pantry.correct_restock(@batch, **restock_params).errors.none?
-      redirect_to @batch.product, notice: "Entrada corrigida."
+      redirect_to @batch.product, notice: t(".corrected")
     else
       render :edit, status: :unprocessable_content
     end
@@ -32,7 +32,7 @@ class BatchesController < ApplicationController
 
   def destroy
     if Pantry.undo_restock(@batch).errors.none?
-      redirect_to @batch.product, notice: "Entrada desfeita.", status: :see_other
+      redirect_to @batch.product, notice: t(".undone"), status: :see_other
     else
       redirect_to @batch.product, alert: @batch.errors.full_messages.to_sentence, status: :see_other
     end
