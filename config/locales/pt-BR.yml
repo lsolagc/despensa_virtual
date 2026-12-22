@@ -51,3 +51,45 @@ pt-BR:
         quantity: "Quantidade"
         expiry_date: "Validade"
         without_expiry_date: "Sem validade"
+  layouts:
+    application:
+      nav:
+        shopping_list: "Lista"
+  products:
+    show:
+      add_to_shopping_list: "Pôr na lista"
+  product_lookups:
+    show:
+      title: "Dar entrada"
+      scan_item: "Escaneie %{name}."
+      scan_product: "Escaneie o produto que você comprou."
+      submit: "Buscar produto"
+      back: "Voltar para a lista"
+  shopping_lists:
+    show:
+      title: "Lista de compras"
+      new_item_placeholder: "Produto ou texto livre"
+      add: "Adicionar"
+      to_buy: "Para comprar"
+      running_low: "Acabando: %{stock} de %{minimum}"
+      mark_bought: "Comprei"
+      remove: "Remover"
+      nothing_to_buy: "Nada para comprar."
+      bought: "Comprados"
+      restock_hint: "Ao guardar as compras, dê entrada para atualizar a despensa."
+      restock: "Dar entrada"
+      unmark_bought: "Desmarcar"
+      clear_bought: "Limpar comprados"
+      clear_bought_confirm: "Tirar os itens comprados da lista?"
+  shopping_list_items:
+    create:
+      added: "%{name} está na lista."
+    destroy:
+      removed: "%{name} saiu da lista."
+      suggested_stays: "Itens sugeridos saem da lista sozinhos quando o estoque volta."
+  purchases:
+    create:
+      bought: "Comprado: %{name}."
+  bought_shopping_list_items:
+    destroy:
+      cleared: "Comprados removidos da lista."
