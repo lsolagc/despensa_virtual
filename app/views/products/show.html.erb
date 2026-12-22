@@ -22,6 +22,9 @@
 
 <p class="actions">
   <%= link_to t(".restock"), new_product_batch_path(@product), class: "button" %>
+  <% if @stock.positive? %>
+    <%= link_to t(".consume"), new_product_consumption_path(@product), class: "button" %>
+  <% end %>
   <%= link_to t(".edit"), edit_product_path(@product) %>
 </p>
 
@@ -33,13 +36,17 @@
       <li id="<%= dom_id(batch) %>" class="row">
         <span class="row-main">
           <strong><%= quantity_with_unit(batch.quantity, @product.unit) %></strong>
-          <span><%= batch.expiry_date ? t(".expires_on", date: l(batch.expiry_date)) : Batch.human_attribute_name(:without_expiry_date) %></span>
+          <span><%= expiry_text(batch) %></span>
           <small><%= t(".restocked_on", date: l(batch.restocked_on)) %></small>
         </span>
         <span class="row-actions">
-          <%= link_to t(".correct"), edit_batch_path(batch) %>
-          <%= button_to t(".undo"), batch, method: :delete, class: "link",
-                form: { data: { turbo_confirm: t(".undo_confirm") } } %>
+          <% unless batch.consumed? %>
+            <%= link_to t(".correct"), edit_batch_path(batch) %>
+            <%= button_to t(".undo"), batch, method: :delete, class: "link",
+                  form: { data: { turbo_confirm: t(".undo_confirm") } } %>
+          <% end %>
+          <%= button_to t(".discard"), batch_discard_path(batch), class: "link",
+                form: { data: { turbo_confirm: t(".discard_confirm") } } %>
         </span>
       </li>
     <% end %>

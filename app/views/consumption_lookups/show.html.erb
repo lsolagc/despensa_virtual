@@ -1,0 +1,11 @@
+<% content_for :title, t(".title") %>
+
+<h1><%= t(".title") %></h1>
+<p><%= t(".instructions") %></p>
+
+<%= form_with url: consumption_lookup_path, method: :get, class: "form" do |form| %>
+  <%= render "shared/barcode_scanner", form: form, field: :barcode %>
+  <%= form.submit t(".submit"), name: nil, class: "button" %>
+<% end %>
+
+<p><%= t(".without_barcode_html", pantry: link_to(t(".pantry"), products_path)) %></p>

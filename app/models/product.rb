@@ -25,6 +25,13 @@ class Product < ApplicationRecord
     BARCODE_FORMAT.match?(text.to_s)
   end
 
+  # v1 counts whole packages only, so Quantities are shown without decimals
+  # even though they are stored as decimals (ADR 0004).
+  def self.quantity_with_unit(quantity, unit)
+    number = ActiveSupport::NumberHelper.number_to_rounded(quantity, precision: 0, delimiter: ".")
+    "#{number} #{I18n.t(unit, scope: :units)}"
+  end
+
   # Lowercase, without accents, so "acucar" finds "Açúcar".
   def self.searchable(text)
     I18n.transliterate(text.to_s).downcase.squish

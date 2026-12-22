@@ -1,5 +1,5 @@
 # A Batch is created by a Restock; editing or deleting it corrects or undoes
-# that Restock. The stock rules live in Pantry.
+# that Restock, until part of it is consumed. The stock rules live in Pantry.
 class BatchesController < ApplicationController
   before_action :set_batch, only: %i[ edit update destroy ]
 
@@ -31,8 +31,11 @@ class BatchesController < ApplicationController
   end
 
   def destroy
-    Pantry.undo_restock(@batch)
-    redirect_to @batch.product, notice: t(".undone"), status: :see_other
+    if Pantry.undo_restock(@batch).errors.none?
+      redirect_to @batch.product, notice: t(".undone"), status: :see_other
+    else
+      redirect_to @batch.product, alert: @batch.errors.full_messages.to_sentence, status: :see_other
+    end
   end
 
   private

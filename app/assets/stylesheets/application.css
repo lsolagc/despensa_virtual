@@ -62,6 +62,7 @@ small { color: var(--muted); }
 
 .form { display: grid; gap: 1rem; }
 .field { display: grid; gap: 0.25rem; }
+.field_with_errors { display: contents; }
 .field label { font-weight: 600; }
 .field-check { display: flex; align-items: center; gap: 0.5rem; }
 .field input:not([type="checkbox"]) { font: inherit; padding: 0.5rem; border: 1px solid var(--line); border-radius: 0.5rem; }

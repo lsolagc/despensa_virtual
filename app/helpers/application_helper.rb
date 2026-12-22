@@ -1,7 +1,15 @@
 module ApplicationHelper
-  # v1 counts whole packages only, so Quantities are shown without decimals
-  # even though they are stored as decimals (ADR 0004).
   def quantity_with_unit(quantity, unit)
-    "#{number_with_precision(quantity, precision: 0, delimiter: ".")} #{t(unit, scope: :units)}"
+    Product.quantity_with_unit(quantity, unit)
+  end
+
+  def expiry_text(batch, today: Date.current)
+    if batch.expiry_date.nil?
+      Batch.human_attribute_name(:without_expiry_date)
+    elsif batch.expiry_date < today
+      t("batches.expiry.expired_on", date: l(batch.expiry_date))
+    else
+      t("batches.expiry.expires_on", date: l(batch.expiry_date))
+    end
   end
 end
