@@ -1,9 +1,10 @@
+<%# Texts come from pwa.manifest in the locale files. to_json quotes and escapes them for JSON, so raw keeps HTML escaping out. %>
 {
   "id": "/",
-  "name": "Despensa Virtual",
-  "short_name": "Despensa",
-  "description": "O que tem em casa, até quando vale e o que comprar.",
-  "lang": "pt-BR",
+  "name": <%= raw t(".name").to_json %>,
+  "short_name": <%= raw t(".short_name").to_json %>,
+  "description": <%= raw t(".description").to_json %>,
+  "lang": <%= raw I18n.locale.to_s.to_json %>,
   "dir": "ltr",
   "start_url": "/",
   "scope": "/",
@@ -18,9 +19,9 @@
   ],
   "shortcuts": [
     {
-      "name": "Lista de compras",
-      "short_name": "Lista",
-      "url": "<%= shopping_list_path %>",
+      "name": <%= raw t(".shopping_list_shortcut.name").to_json %>,
+      "short_name": <%= raw t(".shopping_list_shortcut.short_name").to_json %>,
+      "url": <%= raw shopping_list_path.to_json %>,
       "icons": [ { "src": "/icon-192.png", "type": "image/png", "sizes": "192x192" } ]
     }
   ]

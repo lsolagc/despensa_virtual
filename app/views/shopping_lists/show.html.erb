@@ -4,8 +4,7 @@
 
 <%# Shown only by the phone's offline copy, see service-worker.js. %>
 <p class="offline-notice" role="status">
-  Sem conexão. Lista da última sincronização:
-  <time datetime="<%= Time.current.iso8601 %>"><%= l(Time.current, format: "%d/%m às %H:%M") %></time>.
+  <%= t(".offline_notice_html", synced_at: tag.time(l(Time.current, format: t(".synced_at_format")), datetime: Time.current.iso8601)) %>
 </p>
 
 <%= form_with model: ShoppingListItem.new, class: "search" do |form| %>
