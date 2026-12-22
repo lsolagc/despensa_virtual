@@ -1,6 +1,33 @@
 pt-BR:
   units:
     unit: "un."
+  # Screen texts added with the alerts (issue #8), grouped by screen.
+  home:
+    show:
+      running_low: "Acabando"
+      running_low_stock: "%{stock} de %{minimum_stock}"
+      no_running_low: "Nenhum produto abaixo do estoque mínimo."
+      expiring_soon:
+        one: "Vencendo em até 1 dia"
+        other: "Vencendo em até %{count} dias"
+      no_expiring_soon: "Nenhum lote vencendo."
+      expired: "Vencidos"
+  settings:
+    edit:
+      title: "Ajustes"
+      expiry_warning_window_hint: "Lotes que vencem dentro desse prazo aparecem como vencendo no início."
+      save: "Salvar ajustes"
+    update:
+      saved: "Ajustes salvos."
+  layouts:
+    application:
+      nav:
+        settings: "Ajustes"
+  products:
+    form:
+      minimum_stock_hint: "Abaixo disso o produto aparece como acabando no início. Deixe em branco para não avisar."
+    show:
+      minimum_stock: "Estoque mínimo: %{quantity}"
   activemodel:
     errors:
       models:

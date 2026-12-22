@@ -20,7 +20,7 @@
 
 <p class="stock">Estoque: <%= quantity_with_unit(@stock, @product.unit) %></p>
 <% if @product.minimum_stock %>
-  <p>Estoque mínimo: <%= quantity_with_unit(@product.minimum_stock, @product.unit) %></p>
+  <p><%= t(".minimum_stock", quantity: quantity_with_unit(@product.minimum_stock, @product.unit)) %></p>
 <% end %>
 
 <p class="actions">

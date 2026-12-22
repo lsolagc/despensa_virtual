@@ -28,7 +28,7 @@
     <%= form.label :minimum_stock %>
     <%= form.number_field :minimum_stock, min: 1, step: 1, inputmode: "numeric",
           value: product.minimum_stock && number_with_precision(product.minimum_stock, precision: 0) %>
-    <small>Abaixo disso o produto aparece como acabando no início. Deixe em branco para não avisar.</small>
+    <small><%= t(".minimum_stock_hint") %></small>
   </div>
 
   <div class="field">
