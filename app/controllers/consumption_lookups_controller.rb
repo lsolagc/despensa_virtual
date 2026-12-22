@@ -8,7 +8,7 @@ class ConsumptionLookupsController < ApplicationController
     if (product = Product.find_by(barcode: params[:barcode]))
       redirect_to new_product_consumption_path(product)
     else
-      flash.now[:alert] = "Nenhum produto cadastrado com este código de barras."
+      flash.now[:alert] = t(".unknown_barcode")
       render :show, status: :not_found
     end
   end

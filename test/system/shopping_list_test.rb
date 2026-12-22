@@ -12,7 +12,7 @@ class ShoppingListSystemTest < ApplicationSystemTestCase
       click_on "Comprei"
     end
 
-    assert_text "Arroz Tio João 1 kg comprado."
+    assert_text "Comprado: Arroz Tio João 1 kg."
     within "#bought li", text: "Arroz Tio João 1 kg" do
       click_on "Dar entrada"
     end

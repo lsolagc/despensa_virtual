@@ -6,7 +6,7 @@ class ShoppingListItemsController < ApplicationController
     item = ShoppingList.add(product: product, name: params.dig(:shopping_list_item, :name))
 
     if item.persisted?
-      redirect_to shopping_list_path, notice: "#{item.name} está na lista."
+      redirect_to shopping_list_path, notice: t(".added", name: item.name)
     else
       redirect_back_or_to shopping_list_path, alert: item.errors.full_messages.to_sentence
     end
@@ -16,9 +16,9 @@ class ShoppingListItemsController < ApplicationController
     item = ShoppingListItem.find(params.expect(:id))
 
     if ShoppingList.remove(item)
-      redirect_to shopping_list_path, notice: "#{item.name} saiu da lista.", status: :see_other
+      redirect_to shopping_list_path, notice: t(".removed", name: item.name), status: :see_other
     else
-      redirect_to shopping_list_path, alert: "Itens sugeridos saem da lista sozinhos quando o estoque volta.", status: :see_other
+      redirect_to shopping_list_path, alert: t(".suggested_stays"), status: :see_other
     end
   end
 end

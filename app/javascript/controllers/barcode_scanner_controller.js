@@ -5,12 +5,12 @@ import { readBarcode } from "barcode_reader"
 // so the read Barcode takes the same path as a typed one.
 export default class extends Controller {
   static targets = [ "input", "photo", "camera", "video", "status" ]
-  static values = { wasmUrl: String }
+  static values = { wasmUrl: String, messages: Object }
 
   connect() {
     if (!this.cameraAvailable) {
       this.cameraTarget.hidden = true
-      this.say("A câmera ao vivo só funciona com conexão segura (HTTPS). Use “Tirar foto” ou digite o código.")
+      this.say("camera_needs_https")
     }
   }
 
@@ -22,17 +22,17 @@ export default class extends Controller {
     const [ photo ] = this.photoTarget.files
     if (!photo) return
 
-    this.say("Lendo o código de barras…")
+    this.say("reading_photo")
     try {
       const barcode = await this.read(photo)
       if (barcode) {
         this.found(barcode)
       } else {
-        this.say("Não encontramos um código de barras nesta foto. Tente de novo mais de perto ou digite o código.")
+        this.say("not_found_in_photo")
       }
     } catch (error) {
       console.error(error)
-      this.say("Não conseguimos ler a foto. Digite o código de barras.")
+      this.say("photo_failed")
     } finally {
       this.photoTarget.value = ""
     }
@@ -45,17 +45,15 @@ export default class extends Controller {
       this.stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: "environment" } }, audio: false })
     } catch (error) {
       console.error(error)
-      this.say(error.name === "NotAllowedError" ?
-        "Sem permissão para usar a câmera. Libere a câmera para este site ou use “Tirar foto”." :
-        "Não conseguimos abrir a câmera. Use “Tirar foto” ou digite o código.")
+      this.say(error.name === "NotAllowedError" ? "camera_denied" : "camera_failed")
       return
     }
 
     this.videoTarget.srcObject = this.stream
     this.videoTarget.hidden = false
     await this.videoTarget.play()
-    this.cameraTarget.textContent = "Parar câmera"
-    this.say("Aponte a câmera para o código de barras.")
+    this.cameraTarget.textContent = this.messagesValue.stop_camera
+    this.say("point_camera")
     this.scanVideo()
   }
 
@@ -67,7 +65,7 @@ export default class extends Controller {
 
     this.videoTarget.srcObject = null
     this.videoTarget.hidden = true
-    this.cameraTarget.textContent = "Usar câmera"
+    this.cameraTarget.textContent = this.messagesValue.start_camera
   }
 
   async scanVideo() {
@@ -87,7 +85,7 @@ export default class extends Controller {
   found(barcode) {
     this.stopCamera()
     this.inputTarget.value = barcode
-    this.say(`Código lido: ${barcode}`)
+    this.say("found", { barcode })
     this.inputTarget.form.requestSubmit()
   }
 
@@ -95,8 +93,10 @@ export default class extends Controller {
     return readBarcode(source, { wasmUrl: this.wasmUrlValue })
   }
 
-  say(message) {
-    this.statusTarget.textContent = message
+  // key: one of shared.barcode_scanner.messages in the locale files.
+  say(key, interpolations = {}) {
+    this.statusTarget.textContent = this.messagesValue[key]
+      .replace(/%\{(\w+)\}/g, (_, name) => interpolations[name])
   }
 
   get cameraAvailable() {

@@ -1,10 +1,10 @@
 <!DOCTYPE html>
 <html lang="<%= I18n.locale %>">
   <head>
-    <title><%= content_for(:title) || "Despensa" %></title>
+    <title><%= content_for(:title) || t("app_name") %></title>
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="application-name" content="Despensa">
+    <meta name="application-name" content="<%= t("app_name") %>">
     <meta name="mobile-web-app-capable" content="yes">
     <%= csrf_meta_tags %>
     <%= csp_meta_tag %>
@@ -25,12 +25,12 @@
 
   <body>
     <nav class="nav">
-      <%= link_to "Início", root_path %>
-      <%= link_to "Lista", shopping_list_path %>
-      <%= link_to "Despensa", products_path %>
-      <%= link_to "Dar baixa", consumption_lookup_path %>
-      <%= link_to "Cadastrar produto", new_product_path %>
-      <%= link_to "Ajustes", edit_settings_path %>
+      <%= link_to t(".home"), root_path %>
+      <%= link_to t(".shopping_list"), shopping_list_path %>
+      <%= link_to t(".pantry"), products_path %>
+      <%= link_to t(".consumption"), consumption_lookup_path %>
+      <%= link_to t(".new_product"), new_product_path %>
+      <%= link_to t(".settings"), edit_settings_path %>
     </nav>
 
     <main class="main">
