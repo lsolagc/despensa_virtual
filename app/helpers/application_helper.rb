@@ -5,11 +5,11 @@ module ApplicationHelper
 
   def expiry_text(batch, today: Date.current)
     if batch.expiry_date.nil?
-      "Sem validade"
+      t("batches.expiry.none")
     elsif batch.expiry_date < today
-      "Venceu em #{l(batch.expiry_date)}"
+      t("batches.expiry.expired_on", date: l(batch.expiry_date))
     else
-      "Vence em #{l(batch.expiry_date)}"
+      t("batches.expiry.expires_on", date: l(batch.expiry_date))
     end
   end
 end

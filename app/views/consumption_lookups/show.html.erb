@@ -1,11 +1,11 @@
-<% content_for :title, "Dar baixa" %>
+<% content_for :title, t(".title") %>
 
-<h1>Dar baixa</h1>
-<p>Escaneie o produto que você usou.</p>
+<h1><%= t(".title") %></h1>
+<p><%= t(".instructions") %></p>
 
 <%= form_with url: consumption_lookup_path, method: :get, class: "form" do |form| %>
   <%= render "shared/barcode_scanner", form: form, field: :barcode %>
-  <%= form.submit "Buscar produto", name: nil, class: "button" %>
+  <%= form.submit t(".submit"), name: nil, class: "button" %>
 <% end %>
 
-<p>Produto sem código? Procure na <%= link_to "Despensa", products_path %>.</p>
+<p><%= t(".without_barcode_html", pantry: link_to(t(".pantry"), products_path)) %></p>

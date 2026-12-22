@@ -23,7 +23,7 @@
 <p class="actions">
   <%= link_to "Dar entrada", new_product_batch_path(@product), class: "button" %>
   <% if @stock.positive? %>
-    <%= link_to "Dar baixa", new_product_consumption_path(@product), class: "button" %>
+    <%= link_to t(".consume"), new_product_consumption_path(@product), class: "button" %>
   <% end %>
   <%= link_to "Editar produto", edit_product_path(@product) %>
 </p>
@@ -45,8 +45,8 @@
             <%= button_to "Desfazer", batch, method: :delete, class: "link",
                   form: { data: { turbo_confirm: "Desfazer esta entrada? O lote sai do estoque." } } %>
           <% end %>
-          <%= button_to "Descartar", batch_discard_path(batch), class: "link",
-                form: { data: { turbo_confirm: "Descartar este lote? Ele sai do estoque." } } %>
+          <%= button_to t(".discard"), batch_discard_path(batch), class: "link",
+                form: { data: { turbo_confirm: t(".discard_confirm") } } %>
         </span>
       </li>
     <% end %>
