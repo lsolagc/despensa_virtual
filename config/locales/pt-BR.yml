@@ -1,6 +1,29 @@
 pt-BR:
   units:
     unit: "un."
+  market_reminder:
+    notification:
+      title: "Lembrete de mercado"
+      body:
+        one: "1 item na lista de compras."
+        other: "%{count} itens na lista de compras."
+    settings:
+      legend: "Lembrete de mercado"
+      explanation: "Uma vez por semana, o celular avisa quantos itens há na lista de compras. Se a lista estiver vazia, não avisa."
+      time_hint: "Se o computador de casa estiver desligado nessa hora, o lembrete sai quando ele ligar, no mesmo dia."
+      devices_title: "Notificações do lembrete"
+      devices:
+        zero: "Nenhum aparelho recebe o lembrete."
+        one: "1 aparelho recebe o lembrete."
+        other: "%{count} aparelhos recebem o lembrete."
+      enable: "Ativar lembrete neste celular"
+      disable: "Desativar neste celular"
+      messages:
+        unsupported: "Este navegador não recebe notificações. No celular, abra a Despensa pelo endereço https do Tailscale, no Chrome."
+        blocked: "As notificações da Despensa estão bloqueadas. Libere nas configurações do site, no Chrome."
+        enabled: "O lembrete está ativado neste celular."
+        disabled: "O lembrete não está ativado neste celular."
+        failed: "Não foi possível ativar o lembrete. Confira a conexão e tente de novo."
   activemodel:
     errors:
       models:

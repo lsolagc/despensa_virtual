@@ -20,8 +20,8 @@ module MarketReminder
     return if items.zero?
 
     notification = Notification.new(
-      title: "Lembrete de mercado",
-      body: "#{items} #{items == 1 ? "item" : "itens"} na lista de compras.",
+      title: I18n.t("market_reminder.notification.title"),
+      body: I18n.t("market_reminder.notification.body", count: items),
       url: Rails.application.routes.url_helpers.shopping_list_path
     )
     PushSubscription.order(:id).each { |subscription| deliver(subscription, notification) }

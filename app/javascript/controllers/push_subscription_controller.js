@@ -6,17 +6,17 @@ import { Turbo } from "@hotwired/turbo-rails"
 // public VAPID key and saves the subscription on the server.
 export default class extends Controller {
   static targets = [ "status", "enable", "disable" ]
-  static values = { publicKey: String, url: String }
+  static values = { publicKey: String, url: String, messages: Object }
 
   async connect() {
     if (!("serviceWorker" in navigator && "PushManager" in window && "Notification" in window)) {
-      this.show("Este navegador não recebe notificações. No celular, abra a Despensa pelo endereço https do Tailscale, no Chrome.")
+      this.show("unsupported")
     } else if (Notification.permission === "denied") {
-      this.show("As notificações da Despensa estão bloqueadas. Libere nas configurações do site, no Chrome.")
+      this.show("blocked")
     } else if (await this.subscription()) {
-      this.show("O lembrete está ativado neste celular.", this.disableTarget)
+      this.show("enabled", this.disableTarget)
     } else {
-      this.show("O lembrete não está ativado neste celular.", this.enableTarget)
+      this.show("disabled", this.enableTarget)
     }
   }
 
@@ -29,7 +29,7 @@ export default class extends Controller {
       await this.send("POST", { push_subscription: subscription.toJSON() })
       Turbo.visit(location.href, { action: "replace" })
     } catch {
-      this.show("Não foi possível ativar o lembrete. Confira a conexão e tente de novo.", this.enableTarget)
+      this.show("failed", this.enableTarget)
     }
   }
 
@@ -56,8 +56,9 @@ export default class extends Controller {
     if (!response.ok) throw new Error(`Push subscription not saved: ${response.status}`)
   }
 
-  show(message, button) {
-    this.statusTarget.textContent = message
+  // key: one of market_reminder.settings.messages in the locale files.
+  show(key, button) {
+    this.statusTarget.textContent = this.messagesValue[key]
     this.enableTarget.hidden = button !== this.enableTarget
     this.disableTarget.hidden = button !== this.disableTarget
   }

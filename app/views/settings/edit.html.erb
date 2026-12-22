@@ -12,8 +12,8 @@
   </div>
 
   <fieldset class="form">
-    <legend>Lembrete de mercado</legend>
-    <p>Uma vez por semana, o celular avisa quantos itens há na lista de compras. Se a lista estiver vazia, não avisa.</p>
+    <legend><%= t("market_reminder.settings.legend") %></legend>
+    <p><%= t("market_reminder.settings.explanation") %></p>
 
     <div class="field">
       <%= form.label :market_reminder_weekday %>
@@ -23,7 +23,7 @@
     <div class="field">
       <%= form.label :market_reminder_time %>
       <%= form.time_field :market_reminder_time, required: true %>
-      <small>Se o computador de casa estiver desligado nessa hora, o lembrete sai quando ele ligar, no mesmo dia.</small>
+      <small><%= t("market_reminder.settings.time_hint") %></small>
     </div>
   </fieldset>
 
@@ -33,20 +33,18 @@
 <section class="form" id="market-reminder-devices"
          data-controller="push-subscription"
          data-push-subscription-public-key-value="<%= VapidKeys.public_key.delete("=") %>"
-         data-push-subscription-url-value="<%= push_subscription_path %>">
-  <h2>Notificações do lembrete</h2>
+         data-push-subscription-url-value="<%= push_subscription_path %>"
+         data-push-subscription-messages-value="<%= t("market_reminder.settings.messages").to_json %>">
+  <h2><%= t("market_reminder.settings.devices_title") %></h2>
 
-  <p>
-    <% devices = PushSubscription.count %>
-    <%= devices.zero? ? "Nenhum aparelho recebe o lembrete." : "#{devices} #{devices == 1 ? "aparelho recebe" : "aparelhos recebem"} o lembrete." %>
-  </p>
+  <p><%= t("market_reminder.settings.devices", count: PushSubscription.count) %></p>
 
   <p data-push-subscription-target="status" role="status"></p>
 
   <button type="button" class="button" hidden data-push-subscription-target="enable" data-action="push-subscription#enable">
-    Ativar lembrete neste celular
+    <%= t("market_reminder.settings.enable") %>
   </button>
   <button type="button" class="button button-secondary" hidden data-push-subscription-target="disable" data-action="push-subscription#disable">
-    Desativar neste celular
+    <%= t("market_reminder.settings.disable") %>
   </button>
 </section>
