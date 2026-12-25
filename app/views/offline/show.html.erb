@@ -1,0 +1,8 @@
+<% content_for :title, t(".title") %>
+
+<h1><%= t(".title") %></h1>
+
+<p><%= t(".cannot_reach_home") %></p>
+<p><%= t(".what_to_check") %></p>
+
+<%= link_to t(".see_shopping_list"), shopping_list_path, class: "button" %>

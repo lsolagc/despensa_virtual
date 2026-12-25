@@ -182,6 +182,8 @@ pt-BR:
   shopping_lists:
     show:
       title: "Lista de compras"
+      offline_notice_html: "Sem conexão. Lista da última sincronização: %{synced_at}."
+      synced_at_format: "%d/%m às %H:%M"
       new_item_placeholder: "Produto ou texto livre"
       add: "Adicionar"
       to_buy: "Para comprar"
@@ -207,3 +209,17 @@ pt-BR:
   bought_shopping_list_items:
     destroy:
       cleared: "Comprados removidos da lista."
+  offline:
+    show:
+      title: "Sem conexão"
+      cannot_reach_home: "Esta tela precisa falar com a Despensa em casa, e o celular não está conseguindo agora."
+      what_to_check: "Confira se o Tailscale está ativo e se o PC de casa está ligado. A lista de compras continua disponível do jeito que estava na última sincronização."
+      see_shopping_list: "Ver a lista de compras"
+  pwa:
+    manifest:
+      name: "Despensa Virtual"
+      short_name: "Despensa"
+      description: "O que tem em casa, até quando vale e o que comprar."
+      shopping_list_shortcut:
+        name: "Lista de compras"
+        short_name: "Lista"

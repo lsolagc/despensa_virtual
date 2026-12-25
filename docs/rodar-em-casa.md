@@ -61,9 +61,15 @@ A coluna `STATUS` deve mostrar `Up ... (healthy)`. Abra http://localhost:3000 no
 1. Instale o [Tailscale na Play Store](https://play.google.com/store/apps/details?id=com.tailscale.ipn) e entre com a **mesma conta** do PC. Ative a conexão quando ele pedir para criar a VPN.
 2. No Chrome do celular, abra o endereço do passo 3 (`https://despensa.seu-tailnet.ts.net`). A primeira abertura pode levar alguns segundos enquanto o certificado é emitido.
 3. Teste a câmera: na tela inicial, toque em **Usar câmera** e permita o uso da câmera. A imagem ao vivo deve aparecer e, ao apontar para um código de barras, o app busca o produto.
-4. Para abrir mais rápido, no menu do Chrome escolha **Adicionar à tela inicial**.
+4. Instale o app: no menu do Chrome (os três pontinhos), toque em **Instalar app** (em algumas versões aparece como **Adicionar à tela inicial > Instalar**). A Despensa ganha um ícone verde na tela inicial e abre em tela cheia, como um app. Segurando o ícone aparece o atalho **Lista de compras**.
 
 Na rua, basta o Tailscale estar ativo no celular e o PC estar ligado em casa.
+
+### Sem sinal no mercado
+
+O celular guarda a última versão da lista de compras. Se ele não alcançar o PC de casa (sem sinal, Tailscale desligado ou PC desligado), a tela **Lista** mostra essa cópia só para leitura, com o aviso "Sem conexão. Lista da última sincronização: ..." e a data e hora em que ela foi atualizada. As outras telas mostram um aviso de que estão sem conexão.
+
+A cópia se atualiza sozinha sempre que você abre a lista com conexão e depois de qualquer mudança feita no app (marcar comprado, dar entrada, dar baixa...). Para garantir a lista mais recente, abra a tela **Lista** antes de sair de casa. Marcar itens como comprados só funciona com conexão.
 
 ## Atualizar o app
 

@@ -2,6 +2,11 @@
 
 <h1><%= t(".title") %></h1>
 
+<%# Shown only by the phone's offline copy, see service-worker.js. %>
+<p class="offline-notice" role="status">
+  <%= t(".offline_notice_html", synced_at: tag.time(l(Time.current, format: t(".synced_at_format")), datetime: Time.current.iso8601)) %>
+</p>
+
 <%= form_with model: ShoppingListItem.new, class: "search" do |form| %>
   <%= form.label :name, class: "visually-hidden" %>
   <%= form.text_field :name, placeholder: t(".new_item_placeholder"), list: "product-names",
@@ -53,7 +58,7 @@
           <%= render "products/picture", product: item.product, size: 48 if item.product %>
           <span class="row-main"><strong><%= item.name %></strong></span>
           <span class="row-actions">
-            <%= link_to t(".restock"), restock_path_for(item), class: "button button-secondary" %>
+            <%= link_to t(".restock"), restock_path_for(item), class: "button button-secondary online-only" %>
             <%= button_to t(".unmark_bought"), shopping_list_item_purchase_path(item), method: :delete, class: "link" %>
           </span>
         </li>
