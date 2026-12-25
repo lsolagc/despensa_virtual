@@ -1,0 +1,11 @@
+<% content_for :title, t(".title") %>
+
+<h1><%= t(".title") %></h1>
+<p><%= @item ? t(".scan_item", name: @item.name) : t(".scan_product") %></p>
+
+<%= form_with url: product_lookup_path, method: :get, class: "form" do |form| %>
+  <%= render "shared/barcode_scanner", form: form, field: :barcode %>
+  <%= form.submit t(".submit"), name: nil, class: "button" %>
+<% end %>
+
+<p><%= link_to t(".back"), shopping_list_path %></p>

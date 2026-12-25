@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_21_180100) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_21_190000) do
   create_table "active_storage_attachments", force: :cascade do |t|
     t.string "name", null: false
     t.string "record_type", null: false
@@ -70,6 +70,16 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_21_180100) do
     t.datetime "updated_at", null: false
   end
 
+  create_table "shopping_list_items", force: :cascade do |t|
+    t.integer "product_id"
+    t.string "name"
+    t.boolean "suggested", default: false, null: false
+    t.datetime "bought_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["product_id"], name: "index_shopping_list_items_on_product_id"
+  end
+
   create_table "stock_movements", force: :cascade do |t|
     t.integer "product_id", null: false
     t.integer "batch_id"
@@ -86,6 +96,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_21_180100) do
   add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
   add_foreign_key "batches", "products"
+  add_foreign_key "shopping_list_items", "products"
   add_foreign_key "stock_movements", "batches", on_delete: :nullify
   add_foreign_key "stock_movements", "products"
 end

@@ -20,6 +20,10 @@ pt-BR:
           attributes:
             picture:
               not_an_image: "precisa ser uma imagem"
+        shopping_list_item:
+          attributes:
+            product:
+              taken: "já está na lista"
     models:
       product:
         one: "Produto"
@@ -27,6 +31,9 @@ pt-BR:
       batch:
         one: "Lote"
         other: "Lotes"
+      shopping_list_item:
+        one: "Item da lista"
+        other: "Itens da lista"
     attributes:
       product:
         name: "Nome"
@@ -41,6 +48,9 @@ pt-BR:
         quantity: "Quantidade"
         expiry_date: "Validade"
         without_expiry_date: "Sem validade"
+      shopping_list_item:
+        name: "Item"
+        product: "Produto"
   shared:
     errors:
       title: "Não foi possível salvar:"
@@ -62,6 +72,7 @@ pt-BR:
   layouts:
     application:
       home: "Início"
+      shopping_list: "Lista"
       pantry: "Despensa"
       consumption: "Dar baixa"
       new_product: "Cadastrar produto"
@@ -103,6 +114,7 @@ pt-BR:
       minimum_stock: "Estoque mínimo: %{quantity}"
       consume: "Dar baixa"
       edit: "Editar produto"
+      add_to_shopping_list: "Pôr na lista"
       restocked_on: "Entrada em %{date}"
       correct: "Corrigir"
       undo: "Desfazer"
@@ -143,6 +155,11 @@ pt-BR:
     show:
       not_found: "Não encontramos este código no Open Food Facts. Preencha os dados do produto."
       found: "Confira os dados antes de salvar."
+      title: "Dar entrada"
+      scan_item: "Escaneie %{name}."
+      scan_product: "Escaneie o produto que você comprou."
+      submit: "Buscar produto"
+      back: "Voltar para a lista"
   consumption_lookups:
     show:
       title: "Dar baixa"
@@ -162,3 +179,31 @@ pt-BR:
   discards:
     create:
       discarded: "Lote descartado."
+  shopping_lists:
+    show:
+      title: "Lista de compras"
+      new_item_placeholder: "Produto ou texto livre"
+      add: "Adicionar"
+      to_buy: "Para comprar"
+      running_low: "Acabando: %{stock} de %{minimum}"
+      mark_bought: "Comprei"
+      remove: "Remover"
+      nothing_to_buy: "Nada para comprar."
+      bought: "Comprados"
+      restock_hint: "Ao guardar as compras, dê entrada para atualizar a despensa."
+      restock: "Dar entrada"
+      unmark_bought: "Desmarcar"
+      clear_bought: "Limpar comprados"
+      clear_bought_confirm: "Tirar os itens comprados da lista?"
+  shopping_list_items:
+    create:
+      added: "%{name} está na lista."
+    destroy:
+      removed: "%{name} saiu da lista."
+      suggested_stays: "Itens sugeridos saem da lista sozinhos quando o estoque volta."
+  purchases:
+    create:
+      bought: "Comprado: %{name}."
+  bought_shopping_list_items:
+    destroy:
+      cleared: "Comprados removidos da lista."

@@ -262,4 +262,60 @@ class PantryTest < ActiveSupport::TestCase
       assert_equal [ Date.new(2027, 1, 4), Date.new(2027, 1, 20) ], Pantry.expiring_soon.map(&:expiry_date)
     end
   end
+
+  test "a Product that becomes Running Low after a Consumption gets a Suggested Item on the Shopping List" do
+    Pantry.restock(@rice, quantity: 2, expiry_date: Date.new(2027, 3, 1))
+    @rice.update!(minimum_stock: 2)
+    assert_empty ShoppingList.items
+
+    Pantry.consume(@rice)
+
+    item = ShoppingList.items.sole
+    assert item.suggested?
+    assert_equal @rice, item.product
+  end
+
+  test "a Product stays on the Shopping List once, however many Consumptions keep it Running Low" do
+    Pantry.restock(@rice, quantity: 3, expiry_date: Date.new(2027, 3, 1))
+    @rice.update!(minimum_stock: 3)
+
+    Pantry.consume(@rice)
+    Pantry.consume(@rice)
+
+    assert_equal [ @rice ], ShoppingList.items.map(&:product)
+  end
+
+  test "a Suggested Item leaves the Shopping List when a Restock brings the Stock back before it is bought" do
+    Pantry.restock(@rice, quantity: 1, expiry_date: Date.new(2027, 3, 1))
+    @rice.update!(minimum_stock: 2)
+    Pantry.consume(@rice)
+    assert_equal [ @rice ], ShoppingList.items.map(&:product)
+
+    Pantry.restock(@rice, quantity: 2, expiry_date: Date.new(2027, 5, 1))
+
+    assert_empty ShoppingList.items
+  end
+
+  test "discarding a Batch can make its Product Running Low and put it on the Shopping List" do
+    batch = Pantry.restock(@rice, quantity: 2, expiry_date: Date.new(2026, 12, 1))
+    @rice.update!(minimum_stock: 1)
+
+    Pantry.discard(batch)
+
+    assert_equal [ @rice ], ShoppingList.items.map(&:product)
+  end
+
+  test "undoing or correcting a Restock keeps the Shopping List in step with the Stock" do
+    batch = Pantry.restock(@rice, quantity: 2, expiry_date: Date.new(2027, 3, 1))
+    @rice.update!(minimum_stock: 2)
+
+    Pantry.correct_restock(batch, quantity: 1, expiry_date: Date.new(2027, 3, 1))
+    assert_equal [ @rice ], ShoppingList.items.map(&:product)
+
+    Pantry.correct_restock(batch, quantity: 3, expiry_date: Date.new(2027, 3, 1))
+    assert_empty ShoppingList.items
+
+    Pantry.undo_restock(batch)
+    assert_equal [ @rice ], ShoppingList.items.map(&:product)
+  end
 end

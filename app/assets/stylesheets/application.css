@@ -24,12 +24,13 @@
 body { margin: 0; }
 [hidden] { display: none !important; }
 
+/* Wraps onto a second line on a phone, so no link hides off screen. */
 .nav {
   display: flex;
-  gap: 1rem;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
   padding: 0.75rem 1rem;
   border-bottom: 1px solid var(--line);
-  overflow-x: auto;
 }
 .nav a { color: var(--text); text-decoration: none; font-weight: 600; white-space: nowrap; }
 
@@ -92,7 +93,11 @@ small { color: var(--muted); }
 .details dt { color: var(--muted); }
 .details dd { margin: 0; }
 .stock { font-size: 1.15rem; font-weight: 600; }
-.actions { display: flex; align-items: center; gap: 1rem; }
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; margin: 1rem 0; }
+.actions form { margin: 0; }
 
 .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 #expired small { color: var(--danger); }
+
+.bought strong { color: var(--muted); text-decoration: line-through; }
+#bought + form { margin-top: 1rem; }
