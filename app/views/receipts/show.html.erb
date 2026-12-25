@@ -1,7 +1,19 @@
 <% content_for :title, t(".title") %>
 
 <h1><%= t(".title") %></h1>
-<p><%= t(".check") %></p>
+<% if @receipt.restocked? %>
+  <p><%= t(".restocked_on", date: l(@receipt.restocked_at.to_date)) %></p>
+<% elsif @receipt.detailed? %>
+  <p><%= t(".check") %></p>
+  <p><%= link_to t(".restock"), new_receipt_restock_path(@receipt), class: "button" %></p>
+<% else %>
+  <p><%= t(".without_details") %></p>
+  <% if @receipt.address %>
+    <%= button_to t(".ask_again"), @receipt, method: :patch, class: "button", data: { turbo_submits_with: t(".asking") } %>
+  <% else %>
+    <p><%= link_to t(".read_again"), new_receipt_path, class: "button" %></p>
+  <% end %>
+<% end %>
 
 <dl class="details">
   <% if @receipt.store_name %>
@@ -22,8 +34,11 @@
       <span class="row-main">
         <strong><%= item.name %></strong>
         <small><%= t(".quantity_and_price", quantity: receipt_quantity(item), unit_price: number_to_currency(item.unit_price)) %></small>
+        <% if item.discount.positive? %>
+          <small><%= t(".item_discount", discount: number_to_currency(item.discount)) %></small>
+        <% end %>
       </span>
-      <span class="row-stock"><%= number_to_currency(item.total_price) %></span>
+      <span class="row-stock"><%= number_to_currency(item.paid) %></span>
     </li>
   <% end %>
 </ul>

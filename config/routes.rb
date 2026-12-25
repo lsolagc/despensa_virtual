@@ -21,7 +21,9 @@ Rails.application.routes.draw do
   resource :product_lookup, only: :show
   resource :consumption_lookup, only: :show
   resource :barcode_reading, only: :create
-  resources :receipts, only: %i[ new create show ]
+  resources :receipts, only: %i[ new create show update ] do
+    resource :restock, only: %i[ new create ], controller: "receipt_restocks"
+  end
   resource :settings, only: %i[ edit update ]
   resource :push_subscription, only: %i[ create destroy ]
   resource :shopping_list, only: :show

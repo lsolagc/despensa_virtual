@@ -26,19 +26,29 @@ module ProductLookup
     end
   end
 
+  # Replaces what a saved Product is called, and adds the rest, when Open Food
+  # Facts knows its Barcode.
+  def complete(product)
+    details = OpenFoodFacts.fetch(product.barcode)
+    product.update(attributes_from(details).compact_blank) if details
+  end
+
   private
     def not_found(barcode)
       Result.new(outcome: :not_found, product: Product.new(barcode: barcode))
     end
 
     def product_from(barcode, details)
-      Product.new(
-        barcode: barcode,
+      Product.new(barcode: barcode, **attributes_from(details))
+    end
+
+    def attributes_from(details)
+      {
         name: details["product_name_pt"].presence || details["product_name"],
         brand: details["brands"],
         package_size: details["quantity"],
         source: :open_food_facts,
         picture: OpenFoodFacts.download_picture(details["image_front_url"])
-      )
+      }
     end
 end

@@ -1,5 +1,5 @@
 # Turns a picture of a Receipt into a saved Receipt: reads its QR code, asks the
-# tax office about it and saves what the page says.
+# tax office about it and saves what the pages say.
 module ReceiptReading
   extend self
 
@@ -17,19 +17,45 @@ module ReceiptReading
     return Result.new(outcome: :no_qr_code) if link.nil?
 
     receipt = Receipt.find_by(access_key: link.access_key)
-    return Result.new(outcome: :read, receipt:, link:) if receipt
+    if receipt
+      add_details(receipt, link)
+      Result.new(outcome: :read, receipt:, link:)
+    else
+      ask_about(link)
+    end
+  end
 
-    html = Receipt::TaxOffice.fetch(link)
-    return Result.new(outcome: :unavailable, link:) if html.nil?
+  # The detailed page fails now and then, and the Receipt is saved without it.
+  # This asks for it again. Returns whether the Receipt has its details now.
+  def add_details(receipt, link = Receipt::Link.parse(receipt.address))
+    return receipt.detailed? if receipt.detailed? || receipt.restocked? || link.nil?
 
-    receipt = receipt_from(Receipt::Page.new(html), link)
-    receipt.save ? Result.new(outcome: :read, receipt:, link:) : Result.new(outcome: :not_understood, link:)
+    items = detailed_items(Receipt::TaxOffice.new(link))
+    return false if items.empty?
+
+    receipt.transaction do
+      receipt.items.destroy_all
+      receipt.items.build(items)
+      receipt.update!(address: link.uri.to_s, detailed: true)
+    end
+    true
   end
 
   private
-    def receipt_from(page, link)
-      Receipt.new(access_key: link.access_key, store_name: page.store_name, issued_at: page.issued_at, total: page.total) do |receipt|
-        receipt.items.build(page.items)
-      end
+    def ask_about(link)
+      tax_office = Receipt::TaxOffice.new(link)
+      return Result.new(outcome: :unavailable, link:) if tax_office.summary.nil?
+
+      page = Receipt::Page.new(tax_office.summary)
+      details = page.items.any? ? detailed_items(tax_office) : []
+      receipt = Receipt.new(access_key: link.access_key, address: link.uri.to_s, store_name: page.store_name,
+        issued_at: page.issued_at, total: page.total, detailed: details.any?)
+      receipt.items.build(details.presence || page.items)
+      receipt.save ? Result.new(outcome: :read, receipt:, link:) : Result.new(outcome: :not_understood, link:)
+    end
+
+    def detailed_items(tax_office)
+      html = tax_office.details
+      html ? Receipt::DetailedPage.new(html).items : []
     end
 end

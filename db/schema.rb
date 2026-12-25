@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_25_220000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_25_230000) do
   create_table "active_storage_attachments", force: :cascade do |t|
     t.string "name", null: false
     t.string "record_type", null: false
@@ -83,6 +83,11 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_25_220000) do
     t.decimal "total_price", precision: 12, scale: 2, null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.string "barcode"
+    t.decimal "discount", precision: 12, scale: 2, default: "0.0", null: false
+    t.integer "product_id"
+    t.index ["barcode"], name: "index_receipt_items_on_barcode"
+    t.index ["product_id"], name: "index_receipt_items_on_product_id"
     t.index ["receipt_id"], name: "index_receipt_items_on_receipt_id"
   end
 
@@ -93,6 +98,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_25_220000) do
     t.decimal "total", precision: 12, scale: 2
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.string "address"
+    t.boolean "detailed", default: false, null: false
+    t.datetime "restocked_at"
     t.index ["access_key"], name: "index_receipts_on_access_key", unique: true
   end
 
@@ -131,6 +139,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_25_220000) do
   add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
   add_foreign_key "batches", "products"
+  add_foreign_key "receipt_items", "products", on_delete: :nullify
   add_foreign_key "receipt_items", "receipts"
   add_foreign_key "shopping_list_items", "products"
   add_foreign_key "stock_movements", "batches", on_delete: :nullify
