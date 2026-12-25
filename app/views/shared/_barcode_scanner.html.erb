@@ -4,6 +4,7 @@
       render "shared/barcode_scanner", form: form, field: :barcode
     Its texts, the ones the JavaScript shows included, are in the locale files. %>
 <div class="scanner" data-controller="barcode-scanner"
+     data-barcode-scanner-reading-url-value="<%= barcode_reading_path %>"
      data-barcode-scanner-wasm-url-value="<%= asset_path("zxing_reader.wasm") %>"
      data-barcode-scanner-messages-value="<%= t(".messages").to_json %>">
   <div class="scanner-view" data-barcode-scanner-target="view" hidden>

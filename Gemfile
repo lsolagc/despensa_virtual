@@ -37,6 +37,9 @@ gem "image_processing", "~> 2.0"
 # image_processing 2 no longer brings a processor along; Active Storage uses libvips
 gem "ruby-vips", "~> 2.2", require: false
 
+# Fast arithmetic on arrays of numbers, for reading blurred Barcodes [https://github.com/yoshoku/numo-narray-alt]
+gem "numo-narray-alt", "~> 0.12", require: "numo/narray"
+
 # Locale data (dates, numbers, Active Record messages) for pt-BR [https://github.com/svenfuchs/rails-i18n]
 gem "rails-i18n", "~> 8.0"
 

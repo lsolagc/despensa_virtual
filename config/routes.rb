@@ -20,6 +20,7 @@ Rails.application.routes.draw do
   end
   resource :product_lookup, only: :show
   resource :consumption_lookup, only: :show
+  resource :barcode_reading, only: :create
   resource :settings, only: %i[ edit update ]
   resource :push_subscription, only: %i[ create destroy ]
   resource :shopping_list, only: :show
