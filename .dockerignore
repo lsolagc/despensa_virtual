@@ -45,3 +45,10 @@
 # Ignore Docker-related files
 /.dockerignore
 /Dockerfile*
+
+# Ignore Compose and Git attributes
+/compose.yaml
+/.gitattributes
+
+# Ignore backups of the storage volume: they hold the databases and the secret
+/despensa-*.tar.gz

@@ -1,0 +1,33 @@
+# Runs Despensa Virtual in production mode on the home server (Windows PC with
+# Docker Desktop today, maybe a Raspberry Pi later; the image builds on amd64 and arm64).
+#
+#   docker compose up -d --build
+#
+# The app listens only on this machine (127.0.0.1:3000). The phone reaches it
+# through `tailscale serve`, which adds HTTPS. Setup guide: docs/rodar-em-casa.md
+name: despensa
+
+services:
+  web:
+    build: .
+    image: despensa_virtual
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${DESPENSA_PORT:-3000}:80"
+    environment:
+      # Run Solid Queue (background and recurring jobs) inside Puma: one container is enough.
+      SOLID_QUEUE_IN_PUMA: "true"
+      TZ: America/Sao_Paulo
+    volumes:
+      # SQLite databases, uploaded photos and the generated secret_key_base.
+      - storage:/rails/storage
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost/up"]
+      interval: 30s
+      timeout: 5s
+      start_period: 30s
+      retries: 3
+
+volumes:
+  storage:
+    name: despensa_storage

@@ -24,6 +24,22 @@ Rails.application.configure do
   # Store uploaded files on the local file system (see config/storage.yml for options).
   config.active_storage.service = :local
 
+  # The only production secret is secret_key_base, which signs cookies. Instead of a
+  # committed credentials.yml.enc (whose master key would have to travel separately),
+  # it is generated on first boot into storage/, the Docker volume, so it survives
+  # rebuilds and goes along with every backup. SECRET_KEY_BASE still wins when set.
+  # Skipped during the image build, where assets:precompile uses a dummy secret.
+  unless ENV["SECRET_KEY_BASE"] || ENV["SECRET_KEY_BASE_DUMMY"]
+    secret_file = Rails.root.join("storage/secret_key_base")
+    begin
+      File.open(secret_file, File::WRONLY | File::CREAT | File::EXCL, 0o600) { |file| file.write(SecureRandom.hex(64)) }
+    rescue Errno::EEXIST
+      # Already generated on an earlier boot.
+    end
+    config.secret_key_base = secret_file.read.strip
+  end
+
+  # Tailscale Serve terminates HTTPS and forwards plain HTTP to the container (ADR 0001).
   # Assume all access to the app is happening through a SSL-terminating reverse proxy.
   config.assume_ssl = true
 
