@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_21_190000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_21_200100) do
   create_table "active_storage_attachments", force: :cascade do |t|
     t.string "name", null: false
     t.string "record_type", null: false
@@ -64,10 +64,22 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_21_190000) do
     t.index ["searchable_name"], name: "index_products_on_searchable_name"
   end
 
+  create_table "push_subscriptions", force: :cascade do |t|
+    t.string "endpoint", null: false
+    t.string "p256dh_key", null: false
+    t.string "auth_key", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["endpoint"], name: "index_push_subscriptions_on_endpoint", unique: true
+  end
+
   create_table "settings", force: :cascade do |t|
     t.integer "expiry_warning_window", default: 14, null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.integer "market_reminder_weekday", default: 6, null: false
+    t.string "market_reminder_time", default: "09:00", null: false
+    t.date "last_market_reminder_on"
   end
 
   create_table "shopping_list_items", force: :cascade do |t|

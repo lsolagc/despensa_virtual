@@ -21,6 +21,7 @@ Rails.application.routes.draw do
   resource :product_lookup, only: :show
   resource :consumption_lookup, only: :show
   resource :settings, only: %i[ edit update ]
+  resource :push_subscription, only: %i[ create destroy ]
   resource :shopping_list, only: :show
   resources :shopping_list_items, only: %i[ create destroy ] do
     resource :purchase, only: %i[ create destroy ]
