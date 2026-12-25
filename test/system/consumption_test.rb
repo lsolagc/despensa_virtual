@@ -8,7 +8,7 @@ class ConsumptionSystemTest < ApplicationSystemTestCase
 
     visit root_url
     click_on "Dar baixa"
-    attach_file "Tirar foto", file_fixture("barcodes/ean13_3017620422003.jpg"), make_visible: true
+    attach_file "Escolher foto do código", file_fixture("barcodes/ean13_3017620422003.jpg"), make_visible: true
 
     assert_selector "h1", text: "Dar baixa"
     assert_text "Nutella 400 g"

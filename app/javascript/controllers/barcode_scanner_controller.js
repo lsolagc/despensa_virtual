@@ -1,10 +1,15 @@
 import { Controller } from "@hotwired/stimulus"
 import { readBarcode } from "barcode_reader"
 
+// Without a size browsers open the camera in 640x480, too coarse to tell a
+// Barcode's bars apart unless it is so close that it is out of focus.
+const CAMERA = { facingMode: { ideal: "environment" }, width: { ideal: 1920 }, height: { ideal: 1080 } }
+const HINT_AFTER = 8000 // ms
+
 // Fills a Barcode field from a photo or the live camera and submits its form,
 // so the read Barcode takes the same path as a typed one.
 export default class extends Controller {
-  static targets = [ "input", "photo", "camera", "video", "status" ]
+  static targets = [ "input", "photo", "camera", "view", "video", "status" ]
   static values = { wasmUrl: String, messages: Object }
 
   connect() {
@@ -42,7 +47,7 @@ export default class extends Controller {
     if (this.stream) return this.stopCamera()
 
     try {
-      this.stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: "environment" } }, audio: false })
+      this.stream = await navigator.mediaDevices.getUserMedia({ video: CAMERA })
     } catch (error) {
       console.error(error)
       this.say(error.name === "NotAllowedError" ? "camera_denied" : "camera_failed")
@@ -50,22 +55,28 @@ export default class extends Controller {
     }
 
     this.videoTarget.srcObject = this.stream
-    this.videoTarget.hidden = false
+    // Facing the user, as a webcam does, it has to move like a mirror to aim at the guide.
+    const [ camera ] = this.stream.getVideoTracks()
+    this.videoTarget.classList.toggle("mirrored", camera.getSettings().facingMode !== "environment")
+    this.viewTarget.hidden = false
     await this.videoTarget.play()
-    this.cameraTarget.textContent = this.messagesValue.stop_camera
+    this.cameraTarget.textContent = this.messagesValue.close_camera
     this.say("point_camera")
+    this.hint = setTimeout(() => this.say("still_reading"), HINT_AFTER)
     this.scanVideo()
   }
 
   stopCamera() {
     clearTimeout(this.nextScan)
+    clearTimeout(this.hint)
     this.stream?.getTracks().forEach(track => track.stop())
     this.stream = null
     if (!this.hasVideoTarget) return
 
     this.videoTarget.srcObject = null
-    this.videoTarget.hidden = true
+    this.viewTarget.hidden = true
     this.cameraTarget.textContent = this.messagesValue.start_camera
+    this.statusTarget.textContent = ""
   }
 
   async scanVideo() {
