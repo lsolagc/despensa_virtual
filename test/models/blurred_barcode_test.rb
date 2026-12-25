@@ -19,8 +19,13 @@ class BlurredBarcodeTest < ActiveSupport::TestCase
     assert_nil read("product.png")
   end
 
+  test "a sharper picture is read clearly, a blurred one asks for confirmation" do
+    assert_predicate BlurredBarcode.read(file_fixture("barcodes/shiny_pack_sharper_7892840822590.jpg").binread), :clear?
+    assert_not_predicate BlurredBarcode.read(file_fixture("barcodes/shiny_pack_blurred_7892840822590.jpg").binread), :clear?
+  end
+
   private
     def read(picture)
-      BlurredBarcode.read(file_fixture(picture).binread)
+      BlurredBarcode.read(file_fixture(picture).binread)&.barcode
     end
 end

@@ -4,7 +4,7 @@ import { readBarcode } from "barcode_reader"
 // Without a size browsers open the camera in 640x480, too coarse to tell a
 // Barcode's bars apart unless it is so close that it is out of focus.
 const CAMERA = { facingMode: { ideal: "environment" }, width: { ideal: 1920 }, height: { ideal: 1080 } }
-const ASK_SERVER_AFTER = 1500 // ms
+const ASK_SERVER_AFTER = 500 // ms
 const HINT_AFTER = 8000 // ms
 const ZOOM = 2.5 // how much .scanner-view enlarges the picture
 
@@ -98,24 +98,25 @@ export default class extends Controller {
   }
 
   // Easy Barcodes are read by now. For shiny or blurred packs the server tries
-  // harder on what the guide shows (ADR 0005). It may misread one picture, so two
-  // in a row have to agree.
+  // harder on what the guide shows (ADR 0005). Unless it reads a picture
+  // clearly, two in a row have to agree.
   async askServer(previous = null) {
     const stream = this.stream
-    let barcode
+    let reading = {}
     try {
       const response = await fetch(this.readingUrlValue, {
         method: "POST",
         headers: { "Content-Type": "image/jpeg", "X-CSRF-Token": document.querySelector("meta[name=csrf-token]")?.content },
         body: await this.guidedPicture()
       })
-      if (response.ok) barcode = (await response.json()).barcode
+      if (response.ok) reading = await response.json()
     } catch (error) {
       console.error(error)
     }
     if (this.stream !== stream) return
-    if (barcode && barcode === previous) return this.found(barcode)
-    this.nextQuestion = setTimeout(() => this.askServer(barcode ?? previous), 200)
+    const { barcode, clear } = reading
+    if (barcode && (clear || barcode === previous)) return this.found(barcode)
+    this.nextQuestion = setTimeout(() => this.askServer(barcode ?? previous), 50)
   }
 
   guidedPicture() {

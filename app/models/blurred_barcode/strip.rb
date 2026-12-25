@@ -23,14 +23,14 @@ class BlurredBarcode::Strip
   RIGHT_DIGITS = Array.new(6) { |i| 50 + 7 * i }
 
   class << self
-    # Whole Barcodes as each of the DRAWING_BLURS shows them:
-    # [ barcode, blur, sample ].
-    def draw(barcodes)
+    # Whole Barcodes as each of these blurs shows them: [ barcode, blur, sample ].
+    def draw(barcodes, blurs)
       quiet = "0" * DRAWING_QUIET
       modules = Numo::DFloat[*barcodes.map { |barcode| "#{quiet}#{Ean13.modules(barcode)}#{quiet}".chars.map(&:to_f) }]
-      @blurring ||= DRAWING_BLURS.map { |blur| blurring(modules.shape[1], blur) }
-      drawings = Numo::DFloat.zeros(barcodes.size, DRAWING_BLURS.size, modules.shape[1] * SAMPLES)
-      @blurring.each_with_index { |matrix, blur| drawings[true, blur, true] = levels(modules.dot(matrix.transpose), least_contrast: 0.03) }
+      drawings = Numo::DFloat.zeros(barcodes.size, blurs.size, modules.shape[1] * SAMPLES)
+      blurs.each_with_index do |blur, i|
+        drawings[true, i, true] = levels(modules.dot(blurring(modules.shape[1], blur).transpose), least_contrast: 0.03)
+      end
       drawings
     end
 
@@ -45,12 +45,19 @@ class BlurredBarcode::Strip
     # How much of each module every sample shows: [ sample, module ]. What is
     # beyond the first and the last module looks like them.
     def blurring(modules, blur)
-      Numo::DFloat[*Array.new(modules * SAMPLES) { |i|
+      @blurring ||= {}
+      @blurring[[ modules, blur ]] ||= Numo::DFloat[*Array.new(modules * SAMPLES) { |i|
         x = (i + 0.5) / SAMPLES
         upto = Array.new(modules + 1) { |edge| Math.erf((edge - x) / (blur * Math.sqrt(2))) / 2 }
         upto[0], upto[-1] = -0.5, 0.5
         upto.each_cons(2).map { |from, to| to - from }
       }]
+    end
+
+    # Between every row of one and every row of the other: [ row, other row ].
+    def squared_distances(rows, others)
+      (rows**2).sum(axis: 1).expand_dims(1) + (others**2).sum(axis: 1).expand_dims(0) -
+        rows.expand_dims(1).mulsum(others.expand_dims(0), axis: 2) * 2
     end
 
     # Darkness compared with its surroundings, so that uneven light cancels out.
@@ -115,13 +122,11 @@ class BlurredBarcode::Strip
 
   # How different this Strip is from each drawing placed around fit: [ barcode, blur ].
   def misfits(drawings, fit)
+    count, blurs, = drawings.shape
     levels = levels_across(place(fit) + AROUND_DRAWING)
-    result = Numo::DFloat.zeros(*drawings.shape[0, 2])
-    drawings.shape[0].times do |i|
-      differences = levels.expand_dims(0) - drawings[i, true, true].expand_dims(1)
-      result[i, true] = (differences**2).clip(0, 3).mean(axis: 2).min(axis: 1).clip(0, 0.5)
-    end
-    result
+    drawings = drawings.reshape(count * blurs, drawings.shape[2])
+    nearest = self.class.squared_distances(drawings, levels).min_index(axis: 1) % levels.shape[0]
+    ((drawings - levels[nearest, true])**2).clip(0, 3).mean(axis: 1).clip(0, 0.5).reshape(count, blurs)
   end
 
   # The same looking only where fit is, for many drawings.
@@ -180,8 +185,7 @@ class BlurredBarcode::Strip
 
     # How far each place is from each shape: [ place, shape ].
     def distances(levels, at, shapes)
-      seen = levels[true, (at * SAMPLES)...(at * SAMPLES + shapes.shape[1])]
-      ((seen.expand_dims(1) - shapes.expand_dims(0))**2).sum(axis: 2) / SAMPLES
+      self.class.squared_distances(levels[true, (at * SAMPLES)...(at * SAMPLES + shapes.shape[1])], shapes) / SAMPLES
     end
 
     # The sides should be as light as the lightest bars' gaps.

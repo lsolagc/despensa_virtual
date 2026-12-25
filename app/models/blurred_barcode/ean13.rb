@@ -22,30 +22,41 @@ module BlurredBarcode::Ean13
 
   # doubts[position, shape]: how badly each shape explains each of the 12 drawn
   # digits. Shapes 0-9 are L (R in the right half) and 10-19 are G.
-  # Returns the valid Barcodes with the least doubt, the best ones first.
+  # Returns, for each first digit, the valid Barcodes with the least doubt.
+  #
+  # Goes digit by digit keeping, for each first digit and each checksum so far,
+  # the best ways to get there. The checksum of a valid Barcode ends at 0.
   def most_likely(doubts, per_first_digit: 30)
-    doubts = doubts.to_a
-    10.times.flat_map { |first| most_likely_starting_with(first, doubts, per_first_digit) }.sort.map(&:last)
+    ways = Numo::DFloat.new(10, 10, 1).fill(IMPOSSIBLE)
+    10.times { |first| ways[first, first, 0] = 0 }
+    prefixes = Numo::Int64.new(10, 1, 1).seq + Numo::Int64.zeros(1, 10, 1)
+
+    12.times do |position|
+      # Every way with every digit after it: [ first digit, new checksum, digit, way ].
+      longer = ways[true, CHECKSUM_BEFORE[position % 2], true].reshape(10, 10, 10, ways.shape[2]) +
+        doubts[position, true][SHAPES[position]].reshape(10, 1, 10, 1)
+      digits = prefixes[true, CHECKSUM_BEFORE[position % 2], true].reshape(*longer.shape) * 10 + DIGITS
+
+      size = longer.shape[2] * longer.shape[3]
+      best = longer.reshape(10, 10, size).sort_index(axis: 2)[true, true, 0...[ size, per_first_digit ].min]
+      ways, prefixes = longer[best], digits[best]
+    end
+
+    ways[true, 0, true].flatten.to_a.zip(prefixes[true, 0, true].flatten.to_a)
+      .filter_map { |doubt, barcode| barcode.to_s.rjust(13, "0") if doubt < IMPOSSIBLE }
   end
 
-  private
-    # Goes digit by digit keeping, for each checksum so far, the best ways to get
-    # there. The checksum of a valid Barcode ends at 0.
-    def most_likely_starting_with(first, doubts, count)
-      ways = { first => [ [ 0.0, first.to_s ] ] }
-      doubts.each_with_index do |shapes, position|
-        offset = SHAPES_BY_FIRST_DIGIT[first][position] == "G" ? 10 : 0
-        weight = position.even? ? 3 : 1
-        longer = Hash.new { |hash, checksum| hash[checksum] = [] }
-        ways.each do |checksum, prefixes|
-          10.times do |digit|
-            prefixes.each do |doubt, prefix|
-              longer[(checksum + weight * digit) % 10] << [ doubt + shapes[offset + digit], "#{prefix}#{digit}" ]
-            end
-          end
-        end
-        ways = longer.transform_values { |prefixes| prefixes.min(count) }
-      end
-      ways[0]
-    end
+  IMPOSSIBLE = 1e6
+  DIGITS = Numo::Int64.new(1, 1, 10, 1).seq
+
+  # The shape each digit takes, by position and first digit: [ first digit, digit ].
+  SHAPES = Array.new(12) do |position|
+    Numo::Int32[*SHAPES_BY_FIRST_DIGIT.map { |shapes| Array.new(10) { |digit| shapes[position] == "G" ? digit + 10 : digit } }]
+  end
+
+  # The checksum before adding a digit, for each checksum after it. Digits count
+  # 3 times in even positions and once in odd ones.
+  CHECKSUM_BEFORE = [ 3, 1 ].map do |weight|
+    Numo::Int32[*Array.new(10) { |after| Array.new(10) { |digit| (after - weight * digit) % 10 } }.flatten]
+  end
 end
