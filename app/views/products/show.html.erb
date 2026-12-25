@@ -58,3 +58,20 @@
 <% else %>
   <p><%= t(".no_batches") %></p>
 <% end %>
+
+<% if @prices.any? %>
+  <h2><%= t(".prices") %></h2>
+  <ul id="prices" class="list">
+    <% @prices.each do |item| %>
+      <li>
+        <%= link_to item.receipt, class: "row" do %>
+          <span class="row-main">
+            <strong><%= number_to_currency(item.paid_each) %><%= " / #{item.unit}" if item.weighed? %></strong>
+            <small><%= [ (l(item.receipt.issued_at.to_date) if item.receipt.issued_at), item.receipt.store_name ].compact.join(" · ") %></small>
+          </span>
+          <span><%= receipt_quantity(item) %></span>
+        <% end %>
+      </li>
+    <% end %>
+  </ul>
+<% end %>

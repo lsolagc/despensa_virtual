@@ -1,0 +1,34 @@
+<% content_for :title, t(".title") %>
+
+<h1><%= t(".title") %></h1>
+<p><%= t(".instructions") %></p>
+
+<%= form_with url: receipt_restock_path(@receipt), class: "form" do |form| %>
+  <ul class="list" id="lines">
+    <% @restock.lines.each do |line| %>
+      <%= fields "lines[#{line.item.id}]" do |line_form| %>
+        <li class="receipt-line">
+          <%= line_form.check_box :chosen, { checked: line.chosen } %>
+          <%= line_form.label :chosen, class: "row-main" do %>
+            <strong><%= line.item.name %></strong>
+            <small><%= line.product ? t(".known", name: line.product.name) : t(".unknown") %></small>
+          <% end %>
+          <div class="receipt-line-fields">
+            <div class="field">
+              <%= line_form.label :quantity, Batch.human_attribute_name(:quantity) %>
+              <%= line_form.number_field :quantity, value: line.quantity.to_i, min: 1, step: 1, inputmode: "numeric" %>
+            </div>
+            <div class="field">
+              <%= line_form.label :expiry_date, Batch.human_attribute_name(:expiry_date) %>
+              <%= line_form.date_field :expiry_date, value: line.expiry_date %>
+            </div>
+          </div>
+        </li>
+      <% end %>
+    <% end %>
+  </ul>
+
+  <%= form.submit t(".submit"), class: "button", data: { turbo_submits_with: t(".submitting") } %>
+<% end %>
+
+<p><%= link_to t(".back"), @receipt %></p>

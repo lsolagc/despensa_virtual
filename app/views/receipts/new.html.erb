@@ -15,3 +15,20 @@
 
   <%= form.submit t(".submit"), id: "read-receipt", class: "button", data: { turbo_submits_with: t(".reading") } %>
 <% end %>
+
+<% if @latest.any? %>
+  <h2><%= t(".latest") %></h2>
+  <ul class="list" id="receipts">
+    <% @latest.each do |receipt| %>
+      <li>
+        <%= link_to receipt, class: "row" do %>
+          <span class="row-main">
+            <strong><%= receipt.store_name %></strong>
+            <small><%= [ (l(receipt.issued_at.to_date) if receipt.issued_at), t(receipt.restocked? ? ".restocked" : ".not_restocked") ].compact.join(" · ") %></small>
+          </span>
+          <span class="row-stock"><%= number_to_currency(receipt.total) %></span>
+        <% end %>
+      </li>
+    <% end %>
+  </ul>
+<% end %>

@@ -9,6 +9,7 @@ class ProductsController < ApplicationController
   def show
     @batches = Pantry.batches_of(@product)
     @stock = Pantry.stock_of(@product)
+    @prices = ReceiptItem.prices_of(@product).limit(20)
   end
 
   def new

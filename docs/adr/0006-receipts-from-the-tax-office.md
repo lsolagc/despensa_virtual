@@ -16,7 +16,10 @@ Receipts curl and fold, and ZXing expects flat paper. When it can't read the cod
 
 - The page is not an API. When its layout is not understood, or the site asks for a captcha, nothing is saved and the user gets a link to open it. The app does not try to get around a block.
 - Only São Paulo has been tried.
-- The page has the store's own product code, not the Barcode, and discounts only as one total.
+- The page the QR code leads to has the store's own product code and only the total discount. The Barcode and the discount of each item are in a second page, behind its "Visualizar em Abas" button. That one dropped the connection in one of two tries from the home server, so the app tries twice, and otherwise saves the Receipt without details and offers to ask again.
+- With the Barcodes, items find their Products by themselves. Items without one (fruit, bread) are recognised by the store chain and its code, once restocked.
+- The Expiry Date is not on a Receipt. Batches restocked from one have none unless the user fills it in, because asking about every item of a long Receipt would be worse.
+- New Products start with the Receipt's short name. `ProductDetailsJob` completes them from Open Food Facts, slowly: it allows 15 questions a minute.
 - The server follows an address that came from a picture, so `Receipt::Link` accepts only `.gov.br` sites, redirects included.
 - Photos are not stored. A Receipt is saved once, by its Access Key.
 - It needs ZXing's command line reader, from the `zxing-cpp-tools` package.

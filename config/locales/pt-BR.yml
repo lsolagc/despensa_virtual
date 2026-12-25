@@ -156,6 +156,7 @@ pt-BR:
       discard: "Descartar"
       discard_confirm: "Descartar este lote? Ele sai do estoque."
       no_batches: "Nenhum lote em estoque."
+      prices: "Preços pagos"
     create:
       created: "Produto cadastrado."
     update:
@@ -249,19 +250,44 @@ pt-BR:
       submit: "Ler nota"
       reading: "Lendo a nota…"
       see_at_tax_office: "Abrir a nota no site da Secretaria da Fazenda"
+      latest: "Notas lidas"
+      restocked: "entrada feita"
+      not_restocked: "sem entrada na despensa"
     create:
       no_qr_code: "Não encontramos o QR code da nota nesta foto. Tente de novo mais de perto, com o QR code nítido."
       unavailable: "O QR code foi lido, mas o site da Secretaria da Fazenda não respondeu. Tente de novo daqui a pouco."
       not_understood: "O QR code foi lido, mas não conseguimos tirar os itens da página da Secretaria da Fazenda."
       not_a_picture: "Este arquivo não é uma foto que conseguimos abrir."
+    update:
+      completed: "Códigos de barras encontrados."
+      still_missing: "O site da Secretaria da Fazenda não respondeu. Tente de novo daqui a pouco."
     show:
       title: "Nota lida"
-      check: "Confira se os itens batem com a nota. O estoque não foi alterado."
+      check: "Confira se os itens batem com a nota. O estoque ainda não foi alterado."
+      restock: "Dar entrada na despensa"
+      restocked_on: "Entrada na despensa feita em %{date}."
+      without_details: "O site da Secretaria da Fazenda não mandou os códigos de barras desta vez. Eles são necessários para dar entrada na despensa."
+      ask_again: "Buscar códigos de barras"
+      asking: "Buscando…"
+      read_again: "Ler a foto da nota de novo"
+      item_discount: "Desconto de %{discount}"
       quantity_and_price: "%{quantity} × %{unit_price}"
       items_total: "Soma dos itens"
       discount: "Desconto"
       surcharge: "Acréscimo"
       read_another: "Ler outra nota"
+  receipt_restocks:
+    new:
+      title: "Dar entrada pela nota"
+      instructions: "Desmarque o que não vai para a despensa. A validade não vem na nota: preencha só onde quiser ser avisado. O que ficar em branco entra sem validade, e você pode corrigir depois na página do produto."
+      known: "Já cadastrado: %{name}"
+      unknown: "Produto novo"
+      submit: "Dar entrada"
+      submitting: "Dando entrada…"
+      back: "Voltar para a nota"
+    create:
+      restocked: "Entrada registrada. Os nomes e as fotos dos produtos novos chegam aos poucos, do Open Food Facts."
+      not_restocked: "Nada foi alterado. Marque pelo menos um item e confira as quantidades."
   offline:
     show:
       title: "Sem conexão"
