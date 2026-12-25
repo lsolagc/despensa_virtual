@@ -1,0 +1,15 @@
+<% content_for :title, t(".title") %>
+
+<h1><%= t(".title") %></h1>
+
+<%= form_with model: @settings, url: settings_path, method: :patch, class: "form" do |form| %>
+  <%= render "shared/errors", record: @settings %>
+
+  <div class="field">
+    <%= form.label :expiry_warning_window %>
+    <%= form.number_field :expiry_warning_window, min: 1, max: 365, step: 1, inputmode: "numeric", required: true %>
+    <small><%= t(".expiry_warning_window_hint") %></small>
+  </div>
+
+  <%= form.submit t(".save"), class: "button" %>
+<% end %>

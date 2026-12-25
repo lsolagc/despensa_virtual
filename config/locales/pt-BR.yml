@@ -33,7 +33,10 @@ pt-BR:
         brand: "Marca"
         barcode: "Código de barras"
         package_size: "Embalagem"
+        minimum_stock: "Estoque mínimo"
         picture: "Foto"
+      settings:
+        expiry_warning_window: "Aviso de validade (dias)"
       batch:
         quantity: "Quantidade"
         expiry_date: "Validade"
@@ -62,9 +65,18 @@ pt-BR:
       pantry: "Despensa"
       consumption: "Dar baixa"
       new_product: "Cadastrar produto"
+      settings: "Ajustes"
   home:
     show:
       look_up: "Buscar produto"
+      running_low: "Acabando"
+      running_low_stock: "%{stock} de %{minimum_stock}"
+      no_running_low: "Nenhum produto abaixo do estoque mínimo."
+      expiring_soon:
+        one: "Vencendo em até 1 dia"
+        other: "Vencendo em até %{count} dias"
+      no_expiring_soon: "Nenhum lote vencendo."
+      expired: "Vencidos"
   products:
     index:
       title: "Despensa"
@@ -81,12 +93,14 @@ pt-BR:
     form:
       barcode_hint: "Deixe em branco para produtos sem código, como frutas ou granel."
       package_size_placeholder: "ex.: 1 kg, 500 ml, 12 rolos"
+      minimum_stock_hint: "Abaixo disso o produto aparece como acabando no início. Deixe em branco para não avisar."
       submit: "Salvar produto"
     source:
       data_from_html: "Dados: %{source}"
     show:
       stock: "Estoque: %{quantity}"
       restock: "Dar entrada"
+      minimum_stock: "Estoque mínimo: %{quantity}"
       consume: "Dar baixa"
       edit: "Editar produto"
       restocked_on: "Entrada em %{date}"
@@ -100,6 +114,13 @@ pt-BR:
       created: "Produto cadastrado."
     update:
       updated: "Produto atualizado."
+  settings:
+    edit:
+      title: "Ajustes"
+      expiry_warning_window_hint: "Lotes que vencem dentro desse prazo aparecem como vencendo no início."
+      save: "Salvar ajustes"
+    update:
+      saved: "Ajustes salvos."
   batches:
     expiry:
       expires_on: "Vence em %{date}"

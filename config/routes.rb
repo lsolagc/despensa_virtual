@@ -18,6 +18,7 @@ Rails.application.routes.draw do
   end
   resource :product_lookup, only: :show
   resource :consumption_lookup, only: :show
+  resource :settings, only: %i[ edit update ]
 
   root "home#show"
 end

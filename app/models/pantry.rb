@@ -91,6 +91,26 @@ module Pantry
     products
   end
 
+  # Products whose Stock is below their Minimum Stock, alphabetically, each
+  # with its total Stock in +stock+. Products without a Minimum Stock are
+  # never Running Low.
+  def running_low
+    products.where.not(minimum_stock: nil)
+      .having("COALESCE(SUM(batches.quantity), 0) < products.minimum_stock")
+  end
+
+  # Batches that expire from +today+ to the end of the Expiry Warning Window
+  # (+window+ days, from the settings unless given), earliest first.
+  def expiring_soon(today: Date.current, window: Settings.current.expiry_warning_window)
+    batches_by_expiry.where(expiry_date: today..(today + window))
+  end
+
+  # Batches whose Expiry Date has passed, earliest first. A Batch can still
+  # be used on its Expiry Date, so it is Expiring Soon that day, not expired.
+  def expired(today: Date.current)
+    batches_by_expiry.where(expiry_date: ...today)
+  end
+
   # Earliest Expiry Date first, Batches without one last.
   def batches_of(product)
     product.batches.order(Arel.sql("expiry_date IS NULL"), :expiry_date, :restocked_on, :id)
@@ -101,6 +121,10 @@ module Pantry
   end
 
   private
+    def batches_by_expiry
+      Batch.includes(product: { picture_attachment: :blob }).order(:expiry_date, :id)
+    end
+
     def refuse_change_after_consumption(batch)
       batch.errors.add(:base, :consumed)
       batch
