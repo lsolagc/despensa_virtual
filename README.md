@@ -33,7 +33,7 @@ tailscale serve --bg localhost:3000
 The step-by-step guide for the human parts (Docker Desktop, Tailscale on the PC and phone, backup and restore) is in Portuguese: [docs/rodar-em-casa.md](docs/rodar-em-casa.md).
 
 - There is no `credentials.yml.enc` and no master key. The only production secret, `secret_key_base`, is generated on first boot into `storage/secret_key_base` (inside the volume) by `config/environments/production.rb`. Setting `SECRET_KEY_BASE` overrides it.
-- The container listens only on `127.0.0.1`; Tailscale Serve terminates HTTPS and forwards to it, so the app keeps `assume_ssl` and `force_ssl` on.
+- The container listens only on `127.0.0.1`; Tailscale Serve terminates HTTPS and forwards to it, so the app keeps `force_ssl` on and exempts only `localhost`, for use on the PC itself.
 - Solid Queue runs inside Puma (`SOLID_QUEUE_IN_PUMA`), so one container is enough.
 - CI builds and smoke-tests the image on amd64 and arm64 (the `docker` job).
 

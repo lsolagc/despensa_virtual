@@ -1,0 +1,28 @@
+#!/usr/bin/env bash
+# Checks that the running production container accepts what a browser sends, both
+# on the PC (http://localhost) and through Tailscale Serve (HTTPS proxy). Rails
+# compares the Origin header with the address it believes it is served at.
+#
+#   script/check_forms http://localhost:3000
+#
+# It posts a Barcode picture, which the app reads and forgets: no data changes.
+set -euo pipefail
+
+app=${1:?usage: script/check_forms URL}
+picture=$(dirname "$0")/../test/fixtures/files/barcodes/shiny_pack_7892840822590.jpg
+cookies=$(mktemp)
+trap 'rm -f "$cookies"' EXIT
+
+check() {
+  local origin=$1 token answer
+  shift
+  token=$(curl -fsS -c "$cookies" "$@" "$app/" | sed -n 's/.*name="csrf-token" content="\([^"]*\)".*/\1/p')
+  answer=$(curl -sS -b "$cookies" "$@" -H "Origin: $origin" -H "X-CSRF-Token: $token" \
+    -H "Content-Type: image/jpeg" --data-binary "@$picture" -w " %{http_code}" "$app/barcode_reading" | tail -n 1)
+  echo "$origin: ${answer:0:60}"
+  [[ $answer == '{"barcode":"7892840822590"} 200' ]]
+}
+
+check "$app"
+check https://despensa.example.ts.net -H "Host: despensa.example.ts.net" \
+  -H "X-Forwarded-Host: despensa.example.ts.net" -H "X-Forwarded-Proto: https"
