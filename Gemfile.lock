@@ -407,6 +407,7 @@ DEPENDENCIES
   debug
   image_processing (~> 2.0)
   importmap-rails
+  matrix (~> 0.4)
   numo-narray-alt (~> 0.12)
   propshaft
   puma (>= 5.0)

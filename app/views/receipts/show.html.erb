@@ -1,0 +1,44 @@
+<% content_for :title, t(".title") %>
+
+<h1><%= t(".title") %></h1>
+<p><%= t(".check") %></p>
+
+<dl class="details">
+  <% if @receipt.store_name %>
+    <dt><%= Receipt.human_attribute_name(:store_name) %></dt>
+    <dd><%= @receipt.store_name %></dd>
+  <% end %>
+  <% if @receipt.issued_at %>
+    <dt><%= Receipt.human_attribute_name(:issued_at) %></dt>
+    <dd><%= l(@receipt.issued_at.to_date) %></dd>
+  <% end %>
+  <dt><%= Receipt.human_attribute_name(:items) %></dt>
+  <dd><%= @receipt.items.size %></dd>
+</dl>
+
+<ul class="list" id="receipt-items">
+  <% @receipt.items.each do |item| %>
+    <li class="row">
+      <span class="row-main">
+        <strong><%= item.name %></strong>
+        <small><%= t(".quantity_and_price", quantity: receipt_quantity(item), unit_price: number_to_currency(item.unit_price)) %></small>
+      </span>
+      <span class="row-stock"><%= number_to_currency(item.total_price) %></span>
+    </li>
+  <% end %>
+</ul>
+
+<dl class="details receipt-totals">
+  <dt><%= t(".items_total") %></dt>
+  <dd><%= number_to_currency(@receipt.items_total) %></dd>
+  <% unless @receipt.difference.zero? %>
+    <dt><%= t(@receipt.difference.negative? ? ".discount" : ".surcharge") %></dt>
+    <dd><%= number_to_currency(@receipt.difference.abs) %></dd>
+  <% end %>
+  <% if @receipt.total %>
+    <dt><%= Receipt.human_attribute_name(:total) %></dt>
+    <dd class="stock"><%= number_to_currency(@receipt.total) %></dd>
+  <% end %>
+</dl>
+
+<p><%= link_to t(".read_another"), new_receipt_path %></p>

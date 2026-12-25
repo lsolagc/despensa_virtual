@@ -1,0 +1,17 @@
+<% content_for :title, t(".title") %>
+
+<h1><%= t(".title") %></h1>
+<p><%= t(".instructions") %></p>
+
+<% if @link %>
+  <p><%= link_to t(".see_at_tax_office"), @link.uri.to_s, target: "_blank", rel: "noopener noreferrer" %></p>
+<% end %>
+
+<%= form_with url: receipts_path, multipart: true, class: "form" do |form| %>
+  <div class="field">
+    <%= form.label :picture, t(".picture") %>
+    <%= form.file_field :picture, accept: "image/*", required: true %>
+  </div>
+
+  <%= form.submit t(".submit"), id: "read-receipt", class: "button", data: { turbo_submits_with: t(".reading") } %>
+<% end %>

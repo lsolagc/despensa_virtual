@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_21_200100) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_25_220000) do
   create_table "active_storage_attachments", force: :cascade do |t|
     t.string "name", null: false
     t.string "record_type", null: false
@@ -73,6 +73,29 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_21_200100) do
     t.index ["endpoint"], name: "index_push_subscriptions_on_endpoint", unique: true
   end
 
+  create_table "receipt_items", force: :cascade do |t|
+    t.integer "receipt_id", null: false
+    t.string "name", null: false
+    t.string "code"
+    t.decimal "quantity", precision: 12, scale: 3, null: false
+    t.string "unit"
+    t.decimal "unit_price", precision: 14, scale: 4, null: false
+    t.decimal "total_price", precision: 12, scale: 2, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["receipt_id"], name: "index_receipt_items_on_receipt_id"
+  end
+
+  create_table "receipts", force: :cascade do |t|
+    t.string "access_key", null: false
+    t.string "store_name"
+    t.datetime "issued_at"
+    t.decimal "total", precision: 12, scale: 2
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["access_key"], name: "index_receipts_on_access_key", unique: true
+  end
+
   create_table "settings", force: :cascade do |t|
     t.integer "expiry_warning_window", default: 14, null: false
     t.datetime "created_at", null: false
@@ -108,6 +131,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_21_200100) do
   add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
   add_foreign_key "batches", "products"
+  add_foreign_key "receipt_items", "receipts"
   add_foreign_key "shopping_list_items", "products"
   add_foreign_key "stock_movements", "batches", on_delete: :nullify
   add_foreign_key "stock_movements", "products"

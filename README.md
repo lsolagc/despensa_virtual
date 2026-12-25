@@ -19,6 +19,8 @@ bin/setup      # installs gems, creates the SQLite databases, starts the server
 bin/dev        # starts the server again later
 ```
 
+Reading Receipts also needs ZXing's command line reader: `sudo apt-get install zxing-cpp-tools` on Debian, Ubuntu and WSL. The Docker image has it.
+
 Open http://localhost:3000. On Windows without WSL, prefix the scripts with `ruby`, for example `ruby bin/setup`.
 
 ## Run it at home (Docker + Tailscale)

@@ -58,6 +58,11 @@ pt-BR:
         one: "Item da lista"
         other: "Itens da lista"
     attributes:
+      receipt:
+        store_name: "Mercado"
+        issued_at: "Data"
+        items: "Itens"
+        total: "Valor pago"
       product:
         name: "Nome"
         brand: "Marca"
@@ -104,6 +109,7 @@ pt-BR:
       shopping_list: "Lista"
       pantry: "Despensa"
       consumption: "Dar baixa"
+      read_receipt: "Ler nota"
       new_product: "Cadastrar produto"
       settings: "Ajustes"
   home:
@@ -235,6 +241,27 @@ pt-BR:
   bought_shopping_list_items:
     destroy:
       cleared: "Comprados removidos da lista."
+  receipts:
+    new:
+      title: "Ler nota fiscal"
+      instructions: "Fotografe o final da nota do supermercado, com o QR code inteiro e nítido. A lista de produtos não precisa aparecer: buscamos os itens no site da Secretaria da Fazenda."
+      picture: "Foto da nota"
+      submit: "Ler nota"
+      reading: "Lendo a nota…"
+      see_at_tax_office: "Abrir a nota no site da Secretaria da Fazenda"
+    create:
+      no_qr_code: "Não encontramos o QR code da nota nesta foto. Tente de novo mais de perto, com o QR code nítido."
+      unavailable: "O QR code foi lido, mas o site da Secretaria da Fazenda não respondeu. Tente de novo daqui a pouco."
+      not_understood: "O QR code foi lido, mas não conseguimos tirar os itens da página da Secretaria da Fazenda."
+      not_a_picture: "Este arquivo não é uma foto que conseguimos abrir."
+    show:
+      title: "Nota lida"
+      check: "Confira se os itens batem com a nota. O estoque não foi alterado."
+      quantity_and_price: "%{quantity} × %{unit_price}"
+      items_total: "Soma dos itens"
+      discount: "Desconto"
+      surcharge: "Acréscimo"
+      read_another: "Ler outra nota"
   offline:
     show:
       title: "Sem conexão"

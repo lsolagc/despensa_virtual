@@ -39,6 +39,8 @@ gem "ruby-vips", "~> 2.2", require: false
 
 # Fast arithmetic on arrays of numbers, for reading blurred Barcodes [https://github.com/yoshoku/numo-narray-alt]
 gem "numo-narray-alt", "~> 0.12", require: "numo/narray"
+# Solves the small equations that flatten a photographed QR code [https://github.com/ruby/matrix]
+gem "matrix", "~> 0.4"
 
 # Locale data (dates, numbers, Active Record messages) for pt-BR [https://github.com/svenfuchs/rails-i18n]
 gem "rails-i18n", "~> 8.0"

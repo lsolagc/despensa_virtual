@@ -111,6 +111,8 @@ section.form h2 { margin-bottom: 0; }
 .details dt { color: var(--muted); }
 .details dd { margin: 0; }
 .stock { font-size: 1.15rem; font-weight: 600; }
+.receipt-totals { margin-top: 1rem; grid-template-columns: 1fr auto; }
+.receipt-totals dd { text-align: right; }
 .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; margin: 1rem 0; }
 .actions form { margin: 0; }
 

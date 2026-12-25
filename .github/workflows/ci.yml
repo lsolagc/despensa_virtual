@@ -69,7 +69,7 @@ jobs:
 
     steps:
       - name: Install packages
-        run: sudo apt-get update && sudo apt-get install --no-install-recommends -y libvips
+        run: sudo apt-get update && sudo apt-get install --no-install-recommends -y libvips zxing-cpp-tools
 
       - name: Checkout code
         uses: actions/checkout@v6
@@ -89,7 +89,7 @@ jobs:
 
     steps:
       - name: Install packages
-        run: sudo apt-get update && sudo apt-get install --no-install-recommends -y libvips
+        run: sudo apt-get update && sudo apt-get install --no-install-recommends -y libvips zxing-cpp-tools
 
       - name: Checkout code
         uses: actions/checkout@v6
@@ -130,6 +130,11 @@ jobs:
         run: |
           curl --fail --silent --show-error http://127.0.0.1:3000/ \
             -H "Host: despensa.example.ts.net" -H "X-Forwarded-Proto: https" | grep -q "Despensa"
+
+      - name: Read a Receipt's QR code inside the container
+        run: |
+          docker compose cp test/fixtures/files/receipts/bent.jpg web:/tmp/receipt.jpg
+          docker compose exec -T web bin/rails runner 'print Receipt::QrCode.read("/tmp/receipt.jpg")' | grep -q "nfce.fazenda.sp.gov.br"
 
       - name: Keep data and the generated secret across a restart
         run: |

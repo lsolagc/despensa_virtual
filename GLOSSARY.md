@@ -95,3 +95,17 @@ _Avoid_: Custom item, extra
 **Market Reminder**:
 A weekly notification on the phone telling the user what is on the **Shopping List**, so they plan a trip to the market.
 _Avoid_: Alert, push, nudge
+
+### Receipts
+
+**Receipt**:
+What a supermarket gives for a purchase (NFC-e), as published by the state's tax office. Reading one doesn't change the **Pantry**.
+_Avoid_: Invoice, bill, ticket
+
+**Receipt Item**:
+One product on a **Receipt**, named the store's way, with how much was bought, the price of each and the total. It is not a **Product**.
+_Avoid_: Line, purchase
+
+**Access Key**:
+The 44 digits that identify a **Receipt** in the whole country.
+_Avoid_: Receipt number, code
