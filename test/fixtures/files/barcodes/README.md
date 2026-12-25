@@ -17,3 +17,5 @@ Barcode printed on it is 7892840822590 and the bars are 1 to 1.5 px wide:
 - `shiny_pack_blurred_7892840822590.jpg`: thin bars merged into grey ones.
 - `shiny_pack_glare_7892840822590.jpg`: glare washes out the left half, so it
   can't be read.
+- `shiny_pack_sharper_7892840822590.jpg`: little glare, and as sharp as that webcam
+  gets.

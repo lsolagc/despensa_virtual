@@ -16,9 +16,19 @@ class BlurredBarcode
   CANDIDATES = 20      # Barcodes compared carefully with the picture
   MOST_MISFIT = 0.28   # how different from its drawing a Barcode may look
   LEAST_MARGIN = 0.1   # how much worse than it the second best has to look
+  CLEAR_MARGIN = 0.4   # the same, when there is no doubt left
 
-  # picture: the bytes of an image file. Returns the Barcode, or nil when none
-  # stands out. A wrong one is rare but possible: ask for two pictures to agree.
+  # misfit: how different the picture is from the drawing of the Barcode.
+  # margin: how much worse the second best looks.
+  Reading = Data.define(:barcode, :misfit, :margin) do
+    def acceptable? = misfit <= MOST_MISFIT && margin >= LEAST_MARGIN
+
+    # Otherwise it may be wrong, so another picture should agree with it.
+    def clear? = margin >= CLEAR_MARGIN
+  end
+
+  # picture: the bytes of an image file. Returns a Reading, or nil when no
+  # Barcode stands out.
   def self.read(picture)
     new(picture).read
   end
@@ -32,8 +42,7 @@ class BlurredBarcode
   end
 
   def read
-    readings = likely_places.lazy.map { |row, fit| reading(follow(row, fit)) }
-    readings.find { |reading| reading[:misfit] <= MOST_MISFIT && reading[:margin] >= LEAST_MARGIN }&.fetch(:barcode)
+    likely_places.lazy.map { |row, fit| reading(follow(row, fit)) }.find(&:acceptable?)
   end
 
   private
@@ -69,13 +78,15 @@ class BlurredBarcode
     def reading(found)
       doubts = found.sum { |_, fit| (fit.digit_costs - fit.digit_costs.min(axis: 1).expand_dims(1)).clip(0, MOST_DOUBT) }
       barcodes = Ean13.most_likely(doubts)
-      drawings = Strip.draw(barcodes)
 
       # A quick look at them all, then a careful one at the most similar.
-      similar = misfits(found) { |strip, fit| strip.quick_misfits(drawings, fit) }.sort_index[0...CANDIDATES]
-      misfits = misfits(found) { |strip, fit| strip.misfits(drawings[similar, true, true], fit) }
+      drawings = Strip.draw(barcodes, [ Strip::BLURS[found.first.last.blur] ])
+      similar = misfits(found) { |strip, fit| strip.quick_misfits(drawings, fit) }.sort_index[0...CANDIDATES].to_a
+      barcodes = barcodes.values_at(*similar)
+      drawings = Strip.draw(barcodes, Strip::DRAWING_BLURS)
+      misfits = misfits(found) { |strip, fit| strip.misfits(drawings, fit) }
       best, second = misfits.sort_index[0..1].to_a
-      { barcode: barcodes[similar[best]], misfit: misfits[best], margin: (misfits[second] - misfits[best]) * found.size }
+      Reading.new(barcode: barcodes[best], misfit: misfits[best], margin: (misfits[second] - misfits[best]) * found.size)
     end
 
     # By Barcode. The blur is the same in the whole picture, so the one that
