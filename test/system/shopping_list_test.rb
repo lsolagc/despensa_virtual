@@ -17,7 +17,7 @@ class ShoppingListSystemTest < ApplicationSystemTestCase
       click_on "Dar entrada"
     end
 
-    fill_in "Código de barras", with: "7893500018469"
+    fill_in "Ou digite o código de barras", with: "7893500018469"
     click_on "Buscar produto"
     fill_in "Quantidade", with: "3"
     check "Sem validade"

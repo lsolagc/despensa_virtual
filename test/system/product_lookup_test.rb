@@ -8,7 +8,7 @@ class ProductLookupSystemTest < ApplicationSystemTestCase
       .to_return(body: file_fixture("product.png").binread, headers: { "Content-Type" => "image/png" })
 
     visit root_url
-    fill_in "Código de barras", with: "3017620422003"
+    fill_in "Ou digite o código de barras", with: "3017620422003"
     click_on "Buscar produto"
 
     assert_text "Dados: Open Food Facts"
@@ -30,7 +30,7 @@ class ProductLookupSystemTest < ApplicationSystemTestCase
     assert_selector "img.picture"
 
     click_on "Início"
-    fill_in "Código de barras", with: "3017620422003"
+    fill_in "Ou digite o código de barras", with: "3017620422003"
     click_on "Buscar produto"
 
     assert_selector "h1", text: "Dar entrada"
@@ -42,7 +42,7 @@ class ProductLookupSystemTest < ApplicationSystemTestCase
       .to_return(status: 404, body: file_fixture("open_food_facts/not_found.json").read)
 
     visit root_url
-    fill_in "Código de barras", with: "12345678"
+    fill_in "Ou digite o código de barras", with: "12345678"
     click_on "Buscar produto"
 
     assert_text "Não encontramos este código no Open Food Facts."

@@ -80,17 +80,21 @@ pt-BR:
     errors:
       title: "Não foi possível salvar:"
     barcode_scanner:
-      take_photo: "Tirar foto"
+      take_photo: "Tirar foto do código"
+      choose_photo: "Escolher foto do código"
+      type_barcode: "Ou digite o código de barras"
+      look_up: "Buscar produto"
       messages:
-        stop_camera: "Parar câmera"
-        start_camera: "Usar câmera"
-        camera_needs_https: "A câmera ao vivo só funciona com conexão segura (HTTPS). Use “Tirar foto” ou digite o código."
+        start_camera: "Ler com a câmera"
+        close_camera: "Fechar câmera"
+        camera_needs_https: "A câmera ao vivo só funciona com conexão segura (HTTPS). Use uma foto ou digite o código."
         reading_photo: "Lendo o código de barras…"
         not_found_in_photo: "Não encontramos um código de barras nesta foto. Tente de novo mais de perto ou digite o código."
         photo_failed: "Não conseguimos ler a foto. Digite o código de barras."
-        camera_denied: "Sem permissão para usar a câmera. Libere a câmera para este site ou use “Tirar foto”."
-        camera_failed: "Não conseguimos abrir a câmera. Use “Tirar foto” ou digite o código."
-        point_camera: "Aponte a câmera para o código de barras."
+        camera_denied: "Sem permissão para usar a câmera. Libere a câmera para este site, use uma foto ou digite o código."
+        camera_failed: "Não conseguimos abrir a câmera. Use uma foto ou digite o código."
+        point_camera: "Encaixe o código de barras na moldura. A leitura é automática."
+        still_reading: "Ainda não deu para ler. Afaste ou aproxime devagar até as barras ficarem nítidas, sem reflexo. Se não funcionar, digite o código."
         found: "Código lido: %{barcode}"
   app_name: "Despensa"
   back: "Voltar"
@@ -104,7 +108,6 @@ pt-BR:
       settings: "Ajustes"
   home:
     show:
-      look_up: "Buscar produto"
       running_low: "Acabando"
       running_low_stock: "%{stock} de %{minimum_stock}"
       no_running_low: "Nenhum produto abaixo do estoque mínimo."
@@ -183,13 +186,11 @@ pt-BR:
       title: "Dar entrada"
       scan_item: "Escaneie %{name}."
       scan_product: "Escaneie o produto que você comprou."
-      submit: "Buscar produto"
       back: "Voltar para a lista"
   consumption_lookups:
     show:
       title: "Dar baixa"
       instructions: "Escaneie o produto que você usou."
-      submit: "Buscar produto"
       without_barcode_html: "Produto sem código? Procure na %{pantry}."
       pantry: "Despensa"
       unknown_barcode: "Nenhum produto cadastrado com este código de barras."
