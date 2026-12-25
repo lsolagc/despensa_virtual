@@ -39,15 +39,17 @@ Rails.application.configure do
     config.secret_key_base = secret_file.read.strip
   end
 
-  # Tailscale Serve terminates HTTPS and forwards plain HTTP to the container (ADR 0001).
-  # Assume all access to the app is happening through a SSL-terminating reverse proxy.
-  config.assume_ssl = true
-
-  # Force all access to the app over SSL, use Strict-Transport-Security, and use secure cookies.
+  # The phone comes through Tailscale Serve, which terminates HTTPS and says so in
+  # X-Forwarded-Proto (ADR 0001). The PC itself opens http://localhost, so do not
+  # set assume_ssl: Rails would expect an https Origin and reject every form sent there.
   config.force_ssl = true
 
-  # Skip http-to-https redirect for the default health check endpoint.
-  # config.ssl_options = { redirect: { exclude: ->(request) { request.path == "/up" } } }
+  # Everything but this machine goes to HTTPS. Browsers send secure cookies only over
+  # HTTPS, and forms on http://localhost need the session cookie too.
+  config.ssl_options = {
+    redirect: { exclude: ->(request) { request.host.in?(%w[ localhost 127.0.0.1 ]) } },
+    secure_cookies: false
+  }
 
   # Log to STDOUT with the current request id as a default log tag.
   config.log_tags = [ :request_id ]
